@@ -1,7 +1,8 @@
-import { registerRule } from './rule-registry.js';
+import { createDomRegistry } from './dom-registry.js';
+import { validateFieldWith, type ValidationResponse } from './engine-core.js';
+import type { RuleRegistry } from './registry-core.js';
 import type { RuleFunctionSchema } from './rules/base-rule.js';
-import { type ParsedSchema, parseSchema, type RawSchema } from './schema-parser.js';
-import { validateField, type ValidationResponse } from './validator-engine.js';
+import { type ParsedSchema, parseSchemaWith, type RawSchema } from './schema-compiler.js';
 
 export type ValidCallback = (valid: Record<string, unknown>) => void;
 export type InvalidCallback = (invalid: Record<string, string>) => void;
@@ -46,6 +47,7 @@ const transformFiles = (files: FileList): TransformedFileList[] => {
 class Validator {
     private form: HTMLFormElement;
     private rawSchema: RawSchema;
+    private registry: RuleRegistry;
     private fields: ParsedSchema;
     private onValid: ValidCallback | null;
     private onError: InvalidCallback | null;
@@ -64,7 +66,8 @@ class Validator {
     ) {
         this.form = this.resolveForm(form);
         this.rawSchema = schema;
-        this.fields = parseSchema(schema);
+        this.registry = createDomRegistry();
+        this.fields = parseSchemaWith(schema, this.registry);
         this.onValid = onValid;
         this.onError = onError;
         this.errors = {};
@@ -165,10 +168,11 @@ class Validator {
                     : formData[fieldName]
                 : formData[fieldName];
 
-        const result: ValidationResponse = await validateField(
+        const result: ValidationResponse = await validateFieldWith(
             value,
             [fieldName, rules],
             fieldValues,
+            this.registry,
         );
 
         if (!result.valid) {
@@ -255,11 +259,9 @@ class Validator {
     }
 
     registerRule(schema: RuleFunctionSchema, type?: string) {
-        registerRule(schema, type);
+        this.registry.register(schema, type);
     }
 }
-
-export { registerRule };
 
 export const init = (
     form: HTMLFormElement | string,

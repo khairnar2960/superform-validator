@@ -1,6 +1,5 @@
 export {
     init,
-    registerRule,
     type ValidCallback,
     type InvalidCallback,
     type AllowedEvents,
@@ -8,3 +7,4 @@ export {
     type ValidatorOptions,
     type TransformedFileList,
 } from './core/validator.js';
+export { createDomRegistry } from './core/dom-registry.js';
