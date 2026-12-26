@@ -3,7 +3,8 @@ import { validate as validator } from '../core/validator-engine.js';
 import { parseSchema, type ParsedSchema, type RawSchema } from '../core/schema-parser.js';
 import type { AnySchema, InferSchema } from '../core/type-inference.js';
 import { BaseSchema } from '../fluent/v.js';
-import { getAt, setAt, unsetAt } from '../utils/path.js';
+import { runFluentValidation } from '../core/unified-engine.js';
+import { getAt, safeDeepEqual, setAt, unsetAt } from '../utils/path.js';
 
 export type { AnySchema, InferSchema, RawSchema };
 
@@ -27,19 +28,14 @@ async function executeSchemaValidation<T extends AnySchema>(
     values: Record<string, unknown>,
 ): Promise<ReactValidationResult<T>> {
     if (schema instanceof BaseSchema) {
-        const res = await schema.safeParseAsync(values || {});
-        if (res.success) {
-            return { valid: true, validated: res.data as InferSchema<T> };
+        const res = await runFluentValidation(schema, values || {});
+        if (res.valid) {
+            return { valid: true, validated: res.validated as InferSchema<T> };
         }
-        const errors: Record<string, string> = {};
-        for (const issue of res.issues) {
-            const path = issue.path.join('.') || '_root';
-            if (!errors[path]) errors[path] = issue.message;
-        }
-        return {
-            valid: false,
-            errors: errors as Partial<Record<keyof InferSchema<T>, string>>,
-        };
+        const errors = Object.fromEntries(
+            Object.entries(res.errors).map(([k, v]) => [k, v.error]),
+        ) as Partial<Record<keyof InferSchema<T>, string>>;
+        return { valid: false, errors };
     }
 
     const validatedMap = await validator(parsedSchema!, values || {});
@@ -76,13 +72,7 @@ export async function validate<T extends AnySchema>(
     return executeSchemaValidation<T>(schema, parsed, values);
 }
 
-const deepEqual = (a: unknown, b: unknown): boolean => {
-    try {
-        return JSON.stringify(a) === JSON.stringify(b);
-    } catch {
-        return a === b;
-    }
-};
+const deepEqual = safeDeepEqual;
 
 function hasPreventDefault(e: unknown): e is { preventDefault: () => void } {
     return (

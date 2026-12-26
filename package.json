@@ -48,6 +48,16 @@
         "default": "./dist/middlewares/express.cjs"
       }
     },
+    "./express/fluent": {
+      "import": {
+        "types": "./dist/middlewares/express-fluent.d.ts",
+        "default": "./dist/middlewares/express-fluent.js"
+      },
+      "require": {
+        "types": "./dist/middlewares/express-fluent.d.cts",
+        "default": "./dist/middlewares/express-fluent.cjs"
+      }
+    },
     "./react": {
       "import": {
         "types": "./dist/middlewares/react.d.ts",
@@ -56,6 +66,16 @@
       "require": {
         "types": "./dist/middlewares/react.d.cts",
         "default": "./dist/middlewares/react.cjs"
+      }
+    },
+    "./react/fluent": {
+      "import": {
+        "types": "./dist/middlewares/react-fluent.d.ts",
+        "default": "./dist/middlewares/react-fluent.js"
+      },
+      "require": {
+        "types": "./dist/middlewares/react-fluent.d.cts",
+        "default": "./dist/middlewares/react-fluent.cjs"
       }
     }
   },

@@ -47,13 +47,15 @@ npm install superform-validator
 
 ### Package Entry Points
 
-| Import Path                   | Use Case                                                                        |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| `superform-validator`         | Core engine, `InferSchema`, `v` fluent builder, `RuleRegistry`                  |
-| `superform-validator/fluent`  | Tree-shakeable `v` fluent builder & Standard Schema only (~21 KB unminified)    |
-| `superform-validator/express` | `validateBody`, `validateParams`, `validateQuery`, `plugin`, `ValidatedRequest` |
-| `superform-validator/react`   | `useForm`, `useController`, `useValidator`, `validate`                          |
-| `superform-validator/dom`     | Native HTML `<form>` live validator (`init`)                                    |
+| Import Path                          | Use Case                                                                          |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `superform-validator`                | Core engine, `InferSchema`, `v` fluent builder, `RuleRegistry`                    |
+| `superform-validator/fluent`         | Tree-shakeable `v` fluent builder & Standard Schema only (~21 KB unminified)      |
+| `superform-validator/express`        | `validateBody`, `validateParams`, `validateQuery`, `plugin`, `ValidatedRequest`   |
+| `superform-validator/express/fluent` | Tree-shakeable Express middleware for `v` fluent schemas only (~2.1 KB)           |
+| `superform-validator/react`          | `useForm`, `useController`, `useValidator`, `validate`                            |
+| `superform-validator/react/fluent`   | Tree-shakeable React `useForm` & `validate` for `v` fluent schemas only (~6.6 KB) |
+| `superform-validator/dom`            | Native HTML `<form>` live validator (`init`)                                      |
 
 ---
 

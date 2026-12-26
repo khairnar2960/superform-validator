@@ -3,6 +3,7 @@ import { validate } from '../core/validator-engine.js';
 import { parseSchema, type RawSchema } from '../core/schema-parser.js';
 import type { AnySchema, InferSchema } from '../core/type-inference.js';
 import { BaseSchema } from '../fluent/v.js';
+import { runFluentValidation } from '../core/unified-engine.js';
 import { collectErrors } from '../utils/helpers.js';
 
 export type { AnySchema, InferSchema, RawSchema };
@@ -102,22 +103,6 @@ const parseGrouped = (
     }
 
     return data;
-};
-
-const runFluentValidation = async <T extends BaseSchema<unknown>>(
-    schema: T,
-    data: unknown,
-): Promise<ValidationResult<T>> => {
-    const res = await schema.safeParseAsync(data);
-    if (res.success) {
-        return { valid: true, validated: res.data as InferSchema<T> };
-    }
-    const errors: Record<string, InvalidError> = {};
-    for (const issue of res.issues) {
-        const path = issue.path.join('.') || '_root';
-        errors[path] = { field: path, rule: issue.code, error: issue.message };
-    }
-    return { valid: false, errors };
 };
 
 const runParsedValidation = async <T extends RawSchema>(
