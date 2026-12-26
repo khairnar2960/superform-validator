@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { v } from '../src/fluent/v';
 import expressValidator, {
     plugin,
     validateBody,
@@ -94,15 +95,38 @@ describe('Express middleware', () => {
         expect(res2.body.errors).toBeUndefined();
     });
 
-    it('forwards schema/unexpected errors to next(err)', async () => {
+    it('forwards runtime errors to next(err)', async () => {
         const req: any = { body: { name: 'abc' } };
         const res = createMockRes();
         const next = vi.fn();
 
-        await validateBody({ name: 'minLength(notANumber)' } as any)(req, res, next);
+        await validateBody({
+            name: {
+                custom: {
+                    callback: () => {
+                        throw new Error('boom');
+                    },
+                    message: 'fail',
+                },
+            },
+        } as any)(req, res, next);
 
         expect(next).toHaveBeenCalledTimes(1);
         expect(next.mock.calls[0][0]).toBeInstanceOf(Error);
+    });
+
+    it('supports fluent v.object schemas in validateBody', async () => {
+        const schema = v.object({
+            email: v.string().email(),
+            age: v.number({ coerce: true }).int().min(18),
+        });
+        const req: any = { body: { email: 'a@b.com', age: '21', extra: 'stripped' } };
+        const res = createMockRes();
+        const next = vi.fn();
+
+        await validateBody(schema)(req, res, next);
+        expect(next).toHaveBeenCalledTimes(1);
+        expect(req.validated.body).toEqual({ email: 'a@b.com', age: 21 });
     });
 
     it('plugin attaches req.validate, req.validateBody, req.validateParams, req.validateQuery', async () => {

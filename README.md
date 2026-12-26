@@ -1,6 +1,6 @@
-# 📦 SuperForm Validator
+# SuperForm Validator
 
-A powerful, flexible, and universal JavaScript form validation library that supports **Native HTML Forms**, **Express.js API validation** and **React form validation**.
+**One zero-dependency validation library for everything**: Laravel-style **string rules**, declarative **object schemas**, and a tree-shakeable Zod-like **fluent builder (`v`)** — with first-party **Native HTML Forms**, **Express.js (`ValidatedRequest`)**, **React hooks (`useForm`, `useController`)**, and **Standard Schema v1** built right in.
 
 [![Run Tests](https://github.com/khairnar2960/superform-validator/actions/workflows/test-runner.yaml/badge.svg)](https://github.com/khairnar2960/superform-validator/actions/workflows/test-runner.yaml)
 ![npm](https://img.shields.io/npm/v/superform-validator)
@@ -10,28 +10,30 @@ A powerful, flexible, and universal JavaScript form validation library that supp
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/khairnar2960/superform-validator/total)
 ![jsDelivr hits (npm)](https://img.shields.io/jsdelivr/npm/hy/superform-validator)
 ![npm](https://img.shields.io/npm/dy/superform-validator)
-![GitHub issues](https://img.shields.io/github/issues-raw/khairnar2960/superform-validator)
-![GitHub closed issues](https://img.shields.io/github/issues-closed-raw/khairnar2960/superform-validator)
 
 ---
 
-## 🚀 Features
+## Why Switch to SuperForm Validator?
 
-| Feature                            | Supported |
-| ---------------------------------- | --------- |
-| Native HTML Form Validation        | ✅ Yes    |
-| Express.js Integration             | ✅ Yes    |
-| File Input Validation              | ✅ Yes    |
-| Type Casting & Pre/Post Processors | ✅ Yes    |
-| Live Validation Support            | ✅ Yes    |
-| Custom Rule Registration           | ✅ Yes    |
-| Flexible Error Formatting Engine   | ✅ Yes    |
-| TypeScript Ready                   | ✅ Yes    |
-| React Support                      | ✅ Yes    |
+Most projects end up stitching together 3–4 separate packages (`zod` + `@hookform/resolvers` + `express-zod-middleware` + custom DOM/masking helpers). **SuperForm Validator replaces them with one cohesive, zero-dependency, 100% type-safe package:**
+
+| Feature                                                  | **SuperForm v3** |   **Zod**    | **Valibot**  |   **Yup**    | **ValidatorJS** |
+| -------------------------------------------------------- | :--------------: | :----------: | :----------: | :----------: | :-------------: |
+| **Fluent Builder (`v.string().email()`)**                |        ✅        |      ✅      |      ✅      |      ✅      |       ❌        |
+| **String Rules (`'require\|email\|cast::lower'`)**       |        ✅        |      ❌      |      ❌      |      ❌      |       ✅        |
+| **Object Schemas (`{ require: true, email: true }`)**    |        ✅        |      ❌      |      ❌      |      ❌      |       ❌        |
+| **100% Type Inference (Zero `any` in `src/`)**           |        ✅        |      ✅      |      ✅      |      ⚠️      |       ❌        |
+| **Standard Schema v1 (`~standard`)**                     |        ✅        |      ✅      |      ✅      |      ✅      |       ❌        |
+| **Pre/Post Processors (`trim`, `cast`, `case`, `math`)** |   ✅ Built-in    |  ⚠️ Manual   |  ⚠️ Manual   |  ⚠️ Manual   |       ❌        |
+| **First-Party Express (`ValidatedRequest`)**             |  ✅ `./express`  | ❌ 3rd-party | ❌ 3rd-party | ❌ 3rd-party |       ❌        |
+| **First-Party React (`useForm`, `useController`)**       |   ✅ `./react`   | ❌ 3rd-party | ❌ 3rd-party | ❌ 3rd-party |       ❌        |
+| **Native HTML Form Live DOM Engine**                     | ✅ `./dom` / UMD |      ❌      |      ❌      |      ❌      |       ❌        |
+| **Dual Native ESM + CJS + Browser UMD**                  |        ✅        |      ✅      |      ✅      |      ✅      |       ⚠️        |
+| **Zero Runtime Dependencies**                            |        ✅        |      ✅      |      ✅      |      ❌      |       ✅        |
 
 ---
 
-## 📦 Installation
+## Installation
 
 ```bash
 npm install superform-validator
@@ -43,214 +45,157 @@ npm install superform-validator
 - **React** _(optional, for `superform-validator/react`)_: `react >= 18`, `react-dom >= 18`
 - **Express** _(optional, for `superform-validator/express`)_: `@types/express ^5.0.3` (for TypeScript)
 
-### CDN Usage
+### Package Entry Points
 
-```html
-<!-- jsDeliver -->
-<!-- Latest version -->
-<script src="https://cdn.jsdelivr.net/npm/superform-validator@latest/dist/form-validator.js"></script>
-
-<!-- OR -->
-
-<!-- Recommended with specific version -->
-<script src="https://cdn.jsdelivr.net/npm/superform-validator@2.1.3/dist/form-validator.js"></script>
-
-<!-- OR -->
-
-<!-- unpkg -->
-<script src="https://unpkg.com/superform-validator@2.1.3/dist/form-validator.js"></script>
-```
+| Import Path                   | Use Case                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| `superform-validator`         | Core engine, `InferSchema`, `v` fluent builder, `RuleRegistry`                  |
+| `superform-validator/fluent`  | Tree-shakeable `v` fluent builder & Standard Schema only (~21 KB unminified)    |
+| `superform-validator/express` | `validateBody`, `validateParams`, `validateQuery`, `plugin`, `ValidatedRequest` |
+| `superform-validator/react`   | `useForm`, `useController`, `useValidator`, `validate`                          |
+| `superform-validator/dom`     | Native HTML `<form>` live validator (`init`)                                    |
 
 ---
 
-## 🔄 Quick Examples
+## Quick Start
 
-### HTML Form
+### 1. Fluent `v` Builder (Tree-Shakeable & Standard Schema v1)
 
-```js
-const validator = FormValidator.init('#myForm', schema, onValid, onError, options);
-validator.enableLiveValidation();
+```ts
+import { v, type InferFluent } from 'superform-validator/fluent';
+
+const UserSchema = v.object({
+  email: v.string().trim().lowercase().email(),
+  age: v.number({ coerce: true }).int().min(18),
+  role: v.enum(['user', 'admin'] as const).default('user'),
+});
+
+type User = InferFluent<typeof UserSchema>;
+// { email: string; age: number; role: 'user' | 'admin' }
+
+const user = UserSchema.parse({ email: '  ALICE@Example.COM ', age: '24' });
+// -> { email: 'alice@example.com', age: 24, role: 'user' }
 ```
 
-### Express Middleware
+### 2. String & Object Schemas with `InferSchema<T>`
 
-```js
-app.get(
-  '/users',
-  expressValidator.validateQuery({
-    page: 'require|integer|gt(0)|cast::integer',
-  }),
-  (req, res) => {
-    res.json(req.validated);
-  },
-);
-```
+```ts
+import { parseSchema, validate, type InferSchema } from 'superform-validator';
 
-### Error Formatter
+const signupSchema = {
+  email: 'require|email|case::lower',
+  age: 'require|integer|minInt(18)|cast::integer',
+  bio: 'string|maxLength(200)',
+} as const;
 
-```js
-const msg = ErrorFormatter.format('Welcome @{user.name || "Guest"}', {
-  user: {},
+type Signup = InferSchema<typeof signupSchema>;
+// { email: string; age: number; bio?: string }
+
+const result = await validate(parseSchema(signupSchema), {
+  email: 'USER@EXAMPLE.COM',
+  age: '21',
 });
 ```
 
----
+### 3. Express.js with Typed `ValidatedRequest`
 
-## 📓 Full Documentation
+Works with both string/object schemas and fluent `v` schemas:
 
-- 📝 [HTML Form Validator](./docs/html-form.md)
-- 🟢 [Live Validation](#live-validation)
-- 🔗 [Custom Rule Registration](./docs/custom-rules.md)
-- 🔌 [Express.js Plugin Guide](./docs/express.md)
-- ❌ [Error Formatter Guide](./docs/error-formatter.md)
-- 🕳 [Error Placeholders](#error-placeholder-reference)
-- ✳ [Validation Schemas](#validation-schemas)
-- ✅ [Validation Rules](#validation-rules)
-- ⚡ [Validation Result Structure](#validation-result-structure)
-- 🔤 [Rules and Processors Reference](./docs/rules-and-processors.md)
-- 🟦 [React Middleware Guide](./docs/react.md)
-- 🧪 [React Examples](./docs/react-examples.md)
+```ts
+import express, { type Response } from 'express';
+import { validateBody, validateParams, type ValidatedRequest } from 'superform-validator/express';
 
----
+const paramsSchema = { id: 'require|integer|cast::integer' } as const;
+const bodySchema = {
+  email: 'require|email|case::lower',
+  age: 'require|integer|cast::integer',
+} as const;
 
-## 🔄 Live Validation
+const app = express();
+app.use(express.json());
 
-```js
-validator.enableLiveValidation(['blur', 'change', 'input']);
-```
-
-Default events: `blur`, `change`.
-
----
-
-## 🔧 Custom Rule Registration
-
-```js
-FormValidator.registerRule(
-  {
-    name: 'isEven',
-    paramType: 'none',
-    argumentType: 'integer',
-    aliases: [],
-    validators: [
-      {
-        callback: (value) => parseInt(value) % 2 === 0,
-        message: '@{field} must be an even number',
-      },
-    ],
+app.put(
+  '/users/:id',
+  validateParams(paramsSchema),
+  validateBody(bodySchema),
+  (
+    req: ValidatedRequest<{ params: typeof paramsSchema; body: typeof bodySchema }>,
+    res: Response,
+  ) => {
+    const id = req.validated.params.id; // number
+    const email = req.validated.body.email; // string
+    const age = req.validated.body.age; // number
+    res.json({ id, email, age });
   },
-  'integer',
 );
 ```
 
----
+### 4. React Hooks (`useForm`, `useController`, `useValidator`)
 
-## 🔎 Validation Schemas
+```tsx
+import { useForm } from 'superform-validator/react';
 
-### String Syntax
+const schema = {
+  email: 'require|email',
+  age: 'require|integer|cast::integer',
+} as const;
 
-```js
-{
-  email: 'require|email|case::lower',
-  age: 'require|integer|length(2)|intBetween(10, 15)|cast::integer',
-  gender: 'optional|inList(male,female,other,none)|default(none)'
+export function SignupForm() {
+  const { register, handleSubmit, errors } = useForm(schema, {
+    initialValues: { email: '', age: '' },
+  });
+
+  return (
+    <form
+      onSubmit={handleSubmit((data) => {
+        // data is typed: { email: string; age: number }
+        console.log(data.email, data.age);
+      })}
+    >
+      <input {...register('email')} />
+      {errors.email && <span>{errors.email}</span>}
+      <input {...register('age')} />
+      {errors.age && <span>{errors.age}</span>}
+      <button type="submit">Submit</button>
+    </form>
+  );
 }
 ```
 
-### Object Syntax with Custom Messages
+### 5. Native HTML Forms (CDN / Browser UMD)
 
-```js
-{
-  name: {
-    require: true,
-    minLength: 2,
-    maxLength: 20,
-    messages: {
-      require: 'Name is required.',
-      minLength: 'Name must be at least 2 characters.',
-      maxLength: 'Name must be less than 20 characters.'
-    }
-  }
-}
+```html
+<script src="https://cdn.jsdelivr.net/npm/superform-validator@latest/dist/form-validator.min.js"></script>
+<script>
+  const validator = FormValidator.init('#myForm', {
+    email: 'require|email',
+    password: 'require|strongPassword',
+  });
+  validator.enableLiveValidation(['blur', 'change']);
+</script>
 ```
 
 ---
 
-## 🔒 Validation Rules
+## Built-in Capabilities (177+ Rules & Processors)
 
-Supported rules include:
-
-- `require`, `minLength`, `maxLength`, `length`, `email`, `integer`, `float`, `mobile`
-- `file::maxFiles`, `file::maxSize`, `file::accepts`
-- Pre/Post processors like `trim`, `case::camel`, `case::upper`
-- Casting: `cast::integer`, `cast::boolean`, `cast::float`
-- Full list available in detailed rule reference (coming soon)
-  > [Full list of available rules and processors](./docs/rules-and-processors.md)
+- **139 Validation Rules**: `field` (`requireIf`, `match`, `atLeastOne`, `onlyOne`, `allOrNone`), `string` (`email`, `url`, `uuid`, `ulid`, `cuid2`, `nanoid`, `ip`/`ipv4`/`ipv6`, `jwt`, `base64`, `hex`, `hexColor`, `creditCard`, `e164`, `strongPassword`, `slug`, `json`, `pincode`, `pan`, `ifsc`), `number`/`integer`/`float` (`safe`, `finite`, `even`, `odd`, `gt`/`gte`/`lt`/`lte`, `latitude`/`longitude`), `boolean` (`strict`, `truthy`, `falsy`), `date`/`time`/`datetime` (`iso`, `before`, `after`, `between`, `past`, `future`), `array` (`unique`, `of`, `minItems`, `maxItems`), `object` (`hasKeys`, `onlyKeys`, `deepIncludes`, `isPlain`), and `file` (`minFiles`, `maxFiles`, `minFileSize`, `maxFileSize`, `fileAccepts`, `imageOnly`).
+- **38 Pre/Post Processors**: `trim`, `case` (`camel`, `kebab`, `snake`, `pascal`, `lower`, `upper`, `capitalize`), `cast` (`integer`, `float`, `boolean`, `string`, `toJson`, `fromJson`), and `math` (`ceil`, `floor`, `round`, `toFixed`).
+- **Template Error Formatter**: `ErrorFormatter.format('@{user.name || "Guest" | capitalize}', data)`.
 
 ---
 
-## 🔐 Error Placeholder Reference
+## Documentation & Examples
 
-Supported placeholders:
-
-```text
-@{field}
-@{param.field}
-@{param.value}
-@{param}
-@{param.min}
-@{param.max}
-@{param.raw}
-```
-
-Supports advanced formatting with nested access, fallbacks, and string modifiers like `upper`, `lower`, `capitalize`.
-
-> [Error Formatter Guide](./docs/error-formatter.md)
+- [Fluent `v` Builder & Standard Schema](./docs/fluent.md)
+- [Express.js Integration Guide](./docs/express.md)
+- [React Hooks Guide](./docs/react.md) & [React Examples](./docs/react-examples.md)
+- [HTML Form Validator](./docs/html-form.md)
+- [Custom Rule Registration](./docs/custom-rules.md)
+- [Error Formatter Guide](./docs/error-formatter.md)
+- [Complete Rules & Processors Reference](./docs/rules-and-processors.md)
+- Runnable examples in [`examples/`](./examples)
 
 ---
 
-## 📂 Validation Result Structure
-
-```ts
-{
-  valid: boolean;
-  validated: Record<string, any>;
-  errors: Record<string, string>;
-}
-```
-
-`req.validated` is available in Express.
-
----
-
-## 🌟 Planned Features
-
-- 🌐 Multi-language support
-- 👥 Field grouping and nested schema support
-
----
-
-## 💻 Examples
-
-- [Basic Form Validation](./examples/basic-form.html)
-- [File Upload Validation](./examples/file-upload.html)
-- [Date and Time Validation](./examples/date-time.html)
-- [Custom Rule: Even Number](./examples/custom-rule.html)
-- [Express Middleware Example](./examples/express-middleware.js)
-- [Express Callback Example](./examples/express-callback.js)
-- [React Basic Example](./examples/react-basic.tsx)
-- [React Controller Example](./examples/react-controller.tsx)
-
----
-
-## 📜 License
-
-Released under the [MIT License](LICENSE)
-
----
-
-## 👨‍💻 Author
-
-Made with ❤️ by **Harshal Khairnar**  
-Founder, [Hitraa Technologies](https://hitraa.com)  
-📧 [harshal@hitraa.com](mailto:harshal@hitraa.com)
+If **SuperForm Validator** saves you boilerplate or replaces multiple validation packages in your stack, please consider giving it a **Star** on GitHub!
