@@ -1,5 +1,6 @@
 import terser from "@rollup/plugin-terser";
-import { version } from "./package.json";
+import pkg from "./package.json" with { type: "json" };
+const { version } = pkg;
 
 export default {
     input: "dist/core/validator.js",
