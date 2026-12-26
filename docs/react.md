@@ -72,4 +72,29 @@ Notes & tips
 - `watch(name)` returns the current value for a nested field (or full values if no name provided). It's synchronous.
 - `trigger(name?)` runs validation and returns whether the (optional) field is valid. Currently it runs full form validation internally; it may be optimized in future releases.
 
+## TypeScript Usage
+
+Define schemas with `as const` (or using `SchemaField` / `RawSchema`) to get inferred types for `validated` and narrowed `ReactValidationResult<T>` checks:
+
+```tsx
+import { validate, useForm } from 'superform-validator/react';
+
+const signupSchema = {
+  email: 'require|email',
+  age: 'require|integer|cast::integer',
+} as const;
+
+const res = await validate(signupSchema, { email: 'a@b.com', age: '25' });
+if (res.valid) {
+  console.log(res.validated.email, res.validated.age); // string, number
+} else {
+  console.log(res.errors.email);
+}
+
+const { handleSubmit } = useForm(signupSchema);
+handleSubmit((data) => {
+  // data: { email: string; age: number }
+});
+```
+
 See [docs/react-examples.md](./react-examples.md) for runnable examples.

@@ -1,9 +1,9 @@
 import { useForm, useController } from 'superform-validator/react';
 
 const schema = {
-    name: 'required',
+    name: 'require',
     phone: 'string',
-};
+} as const;
 
 export default function ControllerForm() {
     const { control, handleSubmit } = useForm(schema, { initialValues: { name: '', phone: '' } });

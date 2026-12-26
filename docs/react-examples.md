@@ -13,7 +13,7 @@ Example: [examples/react-basic.tsx](../examples/react-basic.tsx)
 import { useForm } from 'superform-validator/react';
 
 const schema = {
-  email: 'required|email',
+  email: 'require|email',
   age: 'integer|minInt(1)',
 };
 
@@ -53,7 +53,7 @@ Example: [examples/react-controller.tsx](../examples/react-controller.tsx)
 import { useForm, useController } from 'superform-validator/react';
 
 const schema = {
-  name: 'required',
+  name: 'require',
   phone: 'string',
 };
 

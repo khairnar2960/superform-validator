@@ -300,6 +300,42 @@ req.validateQuery(schema); // Validate req.query
 
 ---
 
+## 🔷 TypeScript Usage (`ValidatedRequest` & `InferSchema`)
+
+Use `as const` on your schema objects together with `ValidatedRequest` to get full type inference on `req.validated`:
+
+```ts
+import type { Response } from 'express';
+import { validateBody, validateParams, type ValidatedRequest } from 'superform-validator/express';
+
+const paramsSchema = { id: 'require|integer|cast::integer' } as const;
+const bodySchema = {
+  email: 'require|email',
+  age: 'require|integer|cast::integer',
+  bio: 'string',
+} as const;
+
+app.put(
+  '/users/:id',
+  validateParams(paramsSchema),
+  validateBody(bodySchema),
+  (
+    req: ValidatedRequest<{ params: typeof paramsSchema; body: typeof bodySchema }>,
+    res: Response,
+  ) => {
+    const id = req.validated.params.id; // number
+    const email = req.validated.body.email; // string
+    const age = req.validated.body.age; // number
+    const bio = req.validated.body.bio; // string | undefined
+    res.json({ id, email, age, bio });
+  },
+);
+```
+
+In callback/plugin mode, `req.validateBody(schema)`, `req.validateParams(schema)`, and `req.validateQuery(schema)` also infer `result.validated` automatically when `result.valid` is `true`.
+
+---
+
 ## 🛠️ Summary
 
 | Feature                  | Supported |
