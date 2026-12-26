@@ -1,4 +1,21 @@
-import { isValidIPv4, isValidIPv6, isValidLuhn } from '../core/rules/string-rule.js';
+import { isValidIPv4, isValidIPv6, isValidLuhn } from '../core/validators/network.js';
+import {
+    BASE64_REGEX,
+    CUID2_REGEX,
+    E164_REGEX,
+    EMAIL_REGEX,
+    HEX_COLOR_REGEX,
+    HEX_REGEX,
+    JWT_REGEX,
+    NANOID_REGEX,
+    SLUG_REGEX,
+    ULID_REGEX,
+    URL_REGEX,
+    URL_SECURE_REGEX,
+    UUID_REGEX,
+} from '../core/validators/patterns.js';
+
+const MAX_FLUENT_DEPTH = 64;
 
 export interface ValidationIssue {
     path: Array<string | number>;
@@ -339,37 +356,31 @@ export class StringSchema extends BaseSchema<string> {
     }
 
     email(message = 'Invalid email address'): this {
-        return this.regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, message);
+        return this.regex(EMAIL_REGEX, message);
     }
 
     url(message = 'Invalid URL'): this {
-        return this.regex(
-            /\b(?:(?:https?|ftp):\/\/|www\.)[-a-z0-9+&@#/%?=~_|!:,.;]*[-a-z0-9+&@#/%=~_|]/i,
-            message,
-        );
+        return this.regex(URL_REGEX, message);
     }
 
     urlSecure(message = 'URL must use HTTPS'): this {
-        return this.regex(/^https:\/\/.+/i, message);
+        return this.regex(URL_SECURE_REGEX, message);
     }
 
     uuid(message = 'Invalid UUID'): this {
-        return this.regex(
-            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-7][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-            message,
-        );
+        return this.regex(UUID_REGEX, message);
     }
 
     ulid(message = 'Invalid ULID'): this {
-        return this.regex(/^[0-9A-HJKMNP-TV-Z]{26}$/i, message);
+        return this.regex(ULID_REGEX, message);
     }
 
     cuid2(message = 'Invalid CUID2'): this {
-        return this.regex(/^[a-z][a-z0-9]{20,32}$/, message);
+        return this.regex(CUID2_REGEX, message);
     }
 
     nanoid(message = 'Invalid NanoID'): this {
-        return this.regex(/^[A-Za-z0-9_-]{21}$/, message);
+        return this.regex(NANOID_REGEX, message);
     }
 
     ip(message = 'Invalid IP address'): this {
@@ -385,24 +396,19 @@ export class StringSchema extends BaseSchema<string> {
     }
 
     jwt(message = 'Invalid JWT'): this {
-        return this.regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/, message);
+        return this.regex(JWT_REGEX, message);
     }
 
     base64(message = 'Invalid Base64 string'): this {
-        return this.check(
-            (v) =>
-                v.length > 0 &&
-                /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(v),
-            message,
-        );
+        return this.check((v) => v.length > 0 && BASE64_REGEX.test(v), message);
     }
 
     hex(message = 'Invalid hex string'): this {
-        return this.regex(/^(?:0x)?[0-9a-f]+$/i, message);
+        return this.regex(HEX_REGEX, message);
     }
 
     hexColor(message = 'Invalid hex color'): this {
-        return this.regex(/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i, message);
+        return this.regex(HEX_COLOR_REGEX, message);
     }
 
     creditCard(message = 'Invalid credit card number'): this {
@@ -410,11 +416,11 @@ export class StringSchema extends BaseSchema<string> {
     }
 
     e164(message = 'Invalid E.164 phone number'): this {
-        return this.regex(/^\+[1-9]\d{1,14}$/, message);
+        return this.regex(E164_REGEX, message);
     }
 
     slug(message = 'Invalid slug'): this {
-        return this.regex(/^[0-9a-zA-Z-]+$/, message);
+        return this.regex(SLUG_REGEX, message);
     }
 
     startsWith(prefix: string, message = `Must start with "${prefix}"`): this {
@@ -624,6 +630,12 @@ export class ArraySchema<T extends BaseSchema<unknown>> extends BaseSchema<T['_o
     }
 
     _parseSync(input: unknown, path: Array<string | number>): InternalResult<T['_output'][]> {
+        if (path.length >= MAX_FLUENT_DEPTH) {
+            return {
+                ok: false,
+                issues: [{ path, message: 'Maximum validation depth exceeded', code: 'max_depth' }],
+            };
+        }
         if (!Array.isArray(input)) {
             return {
                 ok: false,
@@ -742,6 +754,12 @@ export class ObjectSchema<T extends ObjectShape> extends BaseSchema<InferObjectS
     }
 
     _parseSync(input: unknown, path: Array<string | number>): InternalResult<InferObjectShape<T>> {
+        if (path.length >= MAX_FLUENT_DEPTH) {
+            return {
+                ok: false,
+                issues: [{ path, message: 'Maximum validation depth exceeded', code: 'max_depth' }],
+            };
+        }
         if (typeof input !== 'object' || input === null || Array.isArray(input)) {
             return {
                 ok: false,

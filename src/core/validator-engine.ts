@@ -38,11 +38,22 @@ function formatError(
     });
 }
 
+const MAX_VALIDATION_DEPTH = 32;
+
 export async function validateField(
     value: unknown,
     fieldRules: [string, FieldRule[]],
     fieldValues: Record<string, unknown>,
+    depth = 0,
 ): Promise<ValidationResponse> {
+    if (depth > MAX_VALIDATION_DEPTH) {
+        return {
+            valid: false,
+            rule: 'schema',
+            function: 'maxDepth',
+            error: `Maximum validation depth (${MAX_VALIDATION_DEPTH}) exceeded`,
+        };
+    }
     const fields: Record<string, Field> = transformFieldValues(fieldValues);
 
     // 1. Apply Pre-Processors
@@ -152,6 +163,7 @@ export async function validateField(
             const validations = await validate(
                 fieldRule.param as ParsedSchema,
                 isObject(value) ? value : {},
+                depth + 1,
             );
 
             const hasErrors = Object.values(validations).some((v) => !v.valid);
@@ -208,7 +220,7 @@ export async function validateField(
 
             for (let i = 0; i < value.length; i++) {
                 const item = (value[i] as Record<string, unknown>) || {};
-                const validations = await validate(itemSchema, item);
+                const validations = await validate(itemSchema, item, depth + 1);
                 const itemHasErrors = Object.values(validations).some((v) => !v.valid);
 
                 if (itemHasErrors) {
@@ -263,6 +275,7 @@ export async function validateField(
 export async function validate(
     schema: ParsedSchema,
     fieldValues: Record<string, unknown> = {},
+    depth = 0,
 ): Promise<Record<string, ValidationResponse>> {
     const validations: Record<string, ValidationResponse> = {};
 
@@ -276,6 +289,7 @@ export async function validate(
             value,
             [field, fieldRules],
             fieldValues,
+            depth,
         );
         validations[field] = fieldValidation;
     }

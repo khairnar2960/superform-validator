@@ -1,4 +1,8 @@
 export { registerRule, RuleRegistry, defaultRegistry } from './core/rule-registry.js';
+export { defineRule, defineProcessor, createRegistry } from './core/functional.js';
+export { BaseRule, type RuleFunctionSchema } from './core/rules/base-rule.js';
+export { Processor, type ProcessorFuncSchema } from './core/processors/processor.js';
+export { runFluentValidation, type UnifiedValidationResult } from './core/unified-engine.js';
 export {
     parseSchema,
     type RawSchema,

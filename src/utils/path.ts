@@ -4,6 +4,9 @@ export function isUnsafeKey(key: string): boolean {
     return UNSAFE_KEYS.has(key);
 }
 
+/**
+ * Safely read a dot/bracket-delimited property path, blocking prototype chain keys.
+ */
 export function getAt(obj: unknown, path: string): unknown {
     if (!path || obj == null || typeof obj !== 'object') return undefined;
     const parts = path.replace(/\[(\w+)\]/g, '.$1').split('.');
@@ -22,6 +25,9 @@ export function getAt(obj: unknown, path: string): unknown {
     return cur;
 }
 
+/**
+ * Safely assign a value at a dot-delimited path, ignoring prototype-polluting keys.
+ */
 export function setAt(obj: Record<string, unknown>, path: string, value: unknown): void {
     const parts = path.split('.');
     if (parts.some(isUnsafeKey)) return;
@@ -41,6 +47,9 @@ export function setAt(obj: Record<string, unknown>, path: string, value: unknown
     cur[last] = value;
 }
 
+/**
+ * Safely delete a property at a dot-delimited path and prune empty parent objects.
+ */
 export function unsetAt(obj: Record<string, unknown>, path: string): void {
     const parts = path.split('.');
     if (parts.some(isUnsafeKey)) return;
@@ -68,5 +77,17 @@ export function unsetAt(obj: Record<string, unknown>, path: string): void {
         if (child && typeof child === 'object' && Object.keys(child).length === 0) {
             delete parent[key];
         }
+    }
+}
+
+/**
+ * Deep-compare two values safely (handles circular references, BigInt, and FileList).
+ */
+export function safeDeepEqual(a: unknown, b: unknown): boolean {
+    if (Object.is(a, b)) return true;
+    try {
+        return JSON.stringify(a) === JSON.stringify(b);
+    } catch {
+        return false;
     }
 }

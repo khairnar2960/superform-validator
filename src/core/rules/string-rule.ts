@@ -1,48 +1,23 @@
 import { BaseRule } from './base-rule.js';
 import { isJson } from './core-rules.js';
+import { isValidIPv4, isValidIPv6, isValidLuhn } from '../validators/network.js';
+import {
+    BASE64_REGEX,
+    CUID2_REGEX,
+    E164_REGEX,
+    EMAIL_REGEX,
+    HEX_COLOR_REGEX,
+    HEX_REGEX,
+    JWT_REGEX,
+    NANOID_REGEX,
+    SLUG_REGEX,
+    ULID_REGEX,
+    URL_REGEX,
+    URL_SECURE_REGEX,
+    UUID_REGEX,
+} from '../validators/patterns.js';
 
-const IPV4_REGEX =
-    /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
-
-export function isValidIPv4(value: unknown): boolean {
-    return typeof value === 'string' && IPV4_REGEX.test(value);
-}
-
-export function isValidIPv6(value: unknown): boolean {
-    if (typeof value !== 'string' || value.length === 0 || value.length > 45) return false;
-    if (!/^[0-9a-fA-F:]+$/.test(value)) return false;
-    const parts = value.split('::');
-    if (parts.length > 2) return false;
-    const hextetRegex = /^[0-9a-fA-F]{1,4}$/;
-    if (parts.length === 2) {
-        const left = parts[0] ? parts[0].split(':') : [];
-        const right = parts[1] ? parts[1].split(':') : [];
-        if (left.some((h) => !hextetRegex.test(h)) || right.some((h) => !hextetRegex.test(h))) {
-            return false;
-        }
-        return left.length + right.length < 8;
-    }
-    const groups = value.split(':');
-    return groups.length === 8 && groups.every((h) => hextetRegex.test(h));
-}
-
-export function isValidLuhn(value: unknown): boolean {
-    if (typeof value !== 'string') return false;
-    const digits = value.replace(/[\s-]/g, '');
-    if (!/^\d{13,19}$/.test(digits)) return false;
-    let sum = 0;
-    let alt = false;
-    for (let i = digits.length - 1; i >= 0; i--) {
-        let n = parseInt(digits[i], 10);
-        if (alt) {
-            n *= 2;
-            if (n > 9) n -= 9;
-        }
-        sum += n;
-        alt = !alt;
-    }
-    return sum % 10 === 0;
-}
+export { isValidIPv4, isValidIPv6, isValidLuhn };
 
 export class StringRule extends BaseRule {
     constructor() {
@@ -321,7 +296,7 @@ export class StringRule extends BaseRule {
             aliases: ['email'],
             validators: [
                 {
-                    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    pattern: EMAIL_REGEX,
                     message: '@{field} must be a valid email address',
                 },
             ],
@@ -381,7 +356,7 @@ export class StringRule extends BaseRule {
             aliases: ['slug'],
             validators: [
                 {
-                    pattern: /^[0-9a-zA-Z-]+$/,
+                    pattern: SLUG_REGEX,
                     message: '@{field} must be a valid slug',
                 },
             ],
@@ -393,8 +368,7 @@ export class StringRule extends BaseRule {
             aliases: ['url'],
             validators: [
                 {
-                    pattern:
-                        /\b(?:(?:https?|ftp):\/\/|www\.)[-a-z0-9+&@#/%?=~_|!:,.;]*[-a-z0-9+&@#/%=~_|]/i,
+                    pattern: URL_REGEX,
                     message: '@{field} must be a valid URL',
                 },
             ],
@@ -406,7 +380,7 @@ export class StringRule extends BaseRule {
             aliases: ['urlSecure'],
             validators: [
                 {
-                    pattern: /^https:\/\/.+/i,
+                    pattern: URL_SECURE_REGEX,
                     message: '@{field} must start with https://',
                 },
             ],
@@ -466,8 +440,7 @@ export class StringRule extends BaseRule {
             aliases: ['uuid'],
             validators: [
                 {
-                    pattern:
-                        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-7][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+                    pattern: UUID_REGEX,
                     message: '@{field} must be a valid UUID',
                 },
             ],
@@ -479,7 +452,7 @@ export class StringRule extends BaseRule {
             aliases: ['ulid'],
             validators: [
                 {
-                    pattern: /^[0-9A-HJKMNP-TV-Z]{26}$/i,
+                    pattern: ULID_REGEX,
                     message: '@{field} must be a valid ULID',
                 },
             ],
@@ -491,7 +464,7 @@ export class StringRule extends BaseRule {
             aliases: ['cuid2'],
             validators: [
                 {
-                    pattern: /^[a-z][a-z0-9]{20,32}$/,
+                    pattern: CUID2_REGEX,
                     message: '@{field} must be a valid CUID2',
                 },
             ],
@@ -503,7 +476,7 @@ export class StringRule extends BaseRule {
             aliases: ['nanoid'],
             validators: [
                 {
-                    pattern: /^[A-Za-z0-9_-]{21}$/,
+                    pattern: NANOID_REGEX,
                     message: '@{field} must be a valid NanoID',
                 },
             ],
@@ -516,11 +489,7 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value) =>
-                        typeof value === 'string' &&
-                        value.length > 0 &&
-                        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
-                            value,
-                        ),
+                        typeof value === 'string' && value.length > 0 && BASE64_REGEX.test(value),
                     message: '@{field} must be a valid Base64 string',
                 },
             ],
@@ -532,7 +501,7 @@ export class StringRule extends BaseRule {
             aliases: ['jwt'],
             validators: [
                 {
-                    pattern: /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/,
+                    pattern: JWT_REGEX,
                     message: '@{field} must be a valid JWT',
                 },
             ],
@@ -544,7 +513,7 @@ export class StringRule extends BaseRule {
             aliases: ['hex'],
             validators: [
                 {
-                    pattern: /^(?:0x)?[0-9a-f]+$/i,
+                    pattern: HEX_REGEX,
                     message: '@{field} must be a valid hexadecimal string',
                 },
             ],
@@ -556,7 +525,7 @@ export class StringRule extends BaseRule {
             aliases: ['hexColor'],
             validators: [
                 {
-                    pattern: /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i,
+                    pattern: HEX_COLOR_REGEX,
                     message: '@{field} must be a valid hex color',
                 },
             ],
@@ -580,7 +549,7 @@ export class StringRule extends BaseRule {
             aliases: ['e164'],
             validators: [
                 {
-                    pattern: /^\+[1-9]\d{1,14}$/,
+                    pattern: E164_REGEX,
                     message: '@{field} must be a valid E.164 phone number',
                 },
             ],
