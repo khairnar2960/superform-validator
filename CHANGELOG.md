@@ -1,5 +1,11 @@
-## [2.1.1](https://github.com/khairnar2960/superform-validator/compare/v2.1.0...v2.1.1) (2026-02-20)
 
+## [2.1.2](https://github.com/khairnar2960/superform-validator/compare/v2.1.1...v2.1.2) (2026-12-26)
+
+### Bug Fixes
+
+* **StringRule:** prevent ReDoS in ip and ipv6 validation ([9b0890b](https://github.com/khairnar2960/superform-validator/commit/9b0890bcec8894445a9cc84cd13a103a233aef44))
+
+## [2.1.1](https://github.com/khairnar2960/superform-validator/compare/v2.1.0...v2.1.1) (2026-02-20)
 
 ### Features
 
@@ -10,7 +16,6 @@
 
 ## [2.1.0](https://github.com/khairnar2960/superform-validator/compare/v2.0.9...v2.1.0) (2026-02-03)
 
-
 ### Features
 
 * **Number:** Adds number rules ([6741b5c](https://github.com/khairnar2960/superform-validator/commit/6741b5c9993864523b87ab9afff79aa115c87e5a))
@@ -19,13 +24,11 @@
 
 ## [2.0.9](https://github.com/khairnar2960/superform-validator/compare/v2.0.8...v2.0.9) (2026-01-30)
 
-
 ### Features
 
 * Adds rules to validate longitude  latitude ([599bf31](https://github.com/khairnar2960/superform-validator/commit/599bf31ebdeb9883b9f4c0b5c0d3a122bfff4bef))
 * **Core Rules:** Extends core rules ([9301b75](https://github.com/khairnar2960/superform-validator/commit/9301b75cb81f595edae1c28dc32fd03de289e56c))
 * **Object:** Adds object rules ([3776c9a](https://github.com/khairnar2960/superform-validator/commit/3776c9a3d2fd47423cb119b4533e9f18d6fb2452))
-
 
 ### Bug Fixes
 
@@ -33,7 +36,6 @@
 * **Processor:** Fixes lost processor argument (param) ([993ae11](https://github.com/khairnar2960/superform-validator/commit/993ae112f1de27a13bb6faac6fcff05ce9342578))
 
 ## [2.0.8](https://github.com/khairnar2960/superform-validator/compare/v2.0.7...v2.0.8) (2025-11-22)
-
 
 ### ⚠ BREAKING CHANGES
 
@@ -47,7 +49,6 @@
 * **Field:** Adds atLeastOne rule to check one of mentioned field has value ([dfa70cb](https://github.com/khairnar2960/superform-validator/commit/dfa70cbf71606d8e46458a55c2c5ffdf0577a661))
 * **Field:** Adds onlyOne rule to check only one of mentioned field has value ([67beab4](https://github.com/khairnar2960/superform-validator/commit/67beab4dadc4c3ccc17ff98444096aa0538eab2f))
 
-
 ### Bug Fixes
 
 * Fixes express plugin bypassing validator due to async feature [#3](https://github.com/khairnar2960/superform-validator/issues/3) ([4e47604](https://github.com/khairnar2960/superform-validator/commit/4e476043bf8dec51214329c22e90fd7e388b9942))
@@ -58,14 +59,12 @@
 
 ## [2.0.6](https://github.com/khairnar2960/superform-validator/compare/v2.0.5...v2.0.6) (2025-11-21)
 
-
 ### Features
 
 * **React:** adds control & watch mode ([7c08d81](https://github.com/khairnar2960/superform-validator/commit/7c08d81a57dbf411b8975d9bdd92ffd9f4caf5dc))
 * **React:** adds useForm hook ([be420c8](https://github.com/khairnar2960/superform-validator/commit/be420c8bec93b3941d3919fa1a7b433e101aa6df))
 
 ## [2.0.5](https://github.com/khairnar2960/superform-validator/compare/v2.0.4...v2.0.5) (2025-11-20)
-
 
 ### Features
 
@@ -79,7 +78,6 @@
 
 ## [2.0.4](https://github.com/khairnar2960/superform-validator/compare/v2.0.3...v2.0.4) (2025-10-31)
 
-
 ### Features
 
 * **array:** adds latLong rule ([a4882a2](https://github.com/khairnar2960/superform-validator/commit/a4882a20672da0a23c95a049c1abbb9e5a794a32))
@@ -87,13 +85,11 @@
 
 ## [2.0.3](https://github.com/khairnar2960/superform-validator/compare/v2.0.2...v2.0.3) (2025-10-31)
 
-
 ### Bug Fixes
 
 * **strongPassword:** Fixed field must contain at least one digit error. ([ba4b3e7](https://github.com/khairnar2960/superform-validator/commit/ba4b3e728280e6e1652e093b67e196a3150f36d7)), closes [#2](https://github.com/khairnar2960/superform-validator/issues/2)
 
 ## [2.0.2](https://github.com/khairnar2960/superform-validator/compare/v2.0.1...v2.0.2) (2025-10-12)
-
 
 ### Features
 
@@ -101,13 +97,11 @@
 
 ## [2.0.1](https://github.com/khairnar2960/superform-validator/compare/v2.0.0...v2.0.1) (2025-07-05)
 
-
 ### Bug Fixes
 
 * **Action:** Fixes write permission for release ([da16dbd](https://github.com/khairnar2960/superform-validator/commit/da16dbd5c9a67e5b790248bcee3deaed351db148))
 
 ## [2.0.0](https://github.com/khairnar2960/superform-validator/compare/v1.0.4...v2.0.0) (2025-07-05)
-
 
 ### Bug Fixes
 
@@ -115,7 +109,6 @@
 * **Workflow:** Fixes GitHub package release build failure ([a00afa4](https://github.com/khairnar2960/superform-validator/commit/a00afa4a2140d0ee8969deaa73ca4d8ae4cf8822))
 
 ## [1.0.4](https://github.com/khairnar2960/superform-validator/compare/v1.0.3...v1.0.4) (2025-07-05)
-
 
 ### Features
 
@@ -163,7 +156,6 @@
 * **string:** adds wordCount rule ([0f486ee](https://github.com/khairnar2960/superform-validator/commit/0f486ee173d1f8777d7e1ba3411040ed754c86fb))
 * **validatorEngine:** validator engine has validate method ([84a5f7a](https://github.com/khairnar2960/superform-validator/commit/84a5f7a14a9c96062c6cb44b5c6d780fa926cc93))
 
-
 ### Bug Fixes
 
 * **alias:** fixes alias names and param types ([215df21](https://github.com/khairnar2960/superform-validator/commit/215df21b06e44c3fe34c884bc7f94ae91c49a637))
@@ -195,18 +187,15 @@
 
 ## [1.0.3](https://github.com/khairnar2960/superform-validator/compare/v1.0.2...v1.0.3) (2025-06-27)
 
-
 ### Features
 
 * options can accept error id template ([140ad4f](https://github.com/khairnar2960/superform-validator/commit/140ad4ffdfee04720923cdb57ad3b9bf13dc3035))
-
 
 ### Bug Fixes
 
 * Field missing error shown if removed from DOM ([3e00ded](https://github.com/khairnar2960/superform-validator/commit/3e00ded8881f603c4834c3f46c677fda31c2d95f))
 
 ## [1.0.2](https://github.com/khairnar2960/superform-validator/compare/v1.0.1...v1.0.2) (2025-06-26)
-
 
 ### Features
 
@@ -216,17 +205,14 @@
 * Added time rule to validate (HH:MM:SS) ([58847ad](https://github.com/khairnar2960/superform-validator/commit/58847ade68b6d9fe51b5aed9f537f8cfa1f89f26))
 * Added url rule ([9d5ce43](https://github.com/khairnar2960/superform-validator/commit/9d5ce437db947936fd0c8b75e707ba33f2c5a371))
 
-
 ### Bug Fixes
 
 * Duplicate error messages removed on invalid ([78ab6e5](https://github.com/khairnar2960/superform-validator/commit/78ab6e5486a22ec7c595b3e8e4d51a90a7cd6b51))
 
 ## [1.0.1](https://github.com/khairnar2960/superform-validator/compare/v1.0.0...v1.0.1) (2025-06-26)
 
-
 ### Bug Fixes
 
 * file name typo corrected ([7413a2e](https://github.com/khairnar2960/superform-validator/commit/7413a2e07f589e42a6462cb970df148bf0dcb7c2))
 
 ## 1.0.0 (2025-06-26)
-
