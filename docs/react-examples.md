@@ -10,27 +10,34 @@ Files in `examples/`:
 Example: [examples/react-basic.tsx](../examples/react-basic.tsx)
 
 ```tsx
-import { useForm } from 'superform-validator/react';
+import { useForm } from "superform-validator/react";
 
 const schema = {
-  email: 'required|email',
-  age: 'integer|minInt(1)',
+  email: "required|email",
+  age: "integer|minInt(1)",
 };
 
 export default function BasicForm() {
-  const { register, handleSubmit, errors } = useForm(schema, { initialValues: { email: '', age: '' } });
+  const { register, handleSubmit, errors } = useForm(schema, {
+    initialValues: { email: "", age: "" },
+  });
 
   return (
-    <form onSubmit={handleSubmit((data) => console.log('valid', data), (errs) => console.log('invalid', errs))}>
+    <form
+      onSubmit={handleSubmit(
+        (data) => console.log("valid", data),
+        (errs) => console.log("invalid", errs),
+      )}
+    >
       <label>
         Email
-        <input {...register('email')} />
+        <input {...register("email")} />
       </label>
       {errors.email && <div className="error">{errors.email}</div>}
 
       <label>
         Age
-        <input {...register('age')} />
+        <input {...register("age")} />
       </label>
       {errors.age && <div className="error">{errors.age}</div>}
 
@@ -43,20 +50,22 @@ export default function BasicForm() {
 Example: [examples/react-controller.tsx](../examples/react-controller.tsx)
 
 ```tsx
-import { useForm, useController } from 'superform-validator/react';
+import { useForm, useController } from "superform-validator/react";
 
 const schema = {
-  name: 'required',
-  phone: 'string'
+  name: "required",
+  phone: "string",
 };
 
 export default function ControllerForm() {
-  const { control, handleSubmit } = useForm(schema, { initialValues: { name: '', phone: '' } });
+  const { control, handleSubmit } = useForm(schema, {
+    initialValues: { name: "", phone: "" },
+  });
 
-  const nameController = useController({ name: 'name', control });
+  const nameController = useController({ name: "name", control });
 
   return (
-    <form onSubmit={handleSubmit((data) => console.log('validated', data))}>
+    <form onSubmit={handleSubmit((data) => console.log("validated", data))}>
       <input {...nameController.field} placeholder="Full name" />
       <button type="submit">Submit</button>
     </form>

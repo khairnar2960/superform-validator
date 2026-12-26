@@ -8,7 +8,6 @@ SuperForm Validator provides a simple, flexible way to validate native HTML form
 
 ### 📥 Include Library
 
-
 ```html
 <!-- jsDeliver -->
 <!-- Always latest version -->
@@ -40,16 +39,21 @@ SuperForm Validator provides a simple, flexible way to validate native HTML form
 
 ```js
 const schema = {
-  name: 'require|minLength(2)|maxLength(50)',
-  email: 'require|email',
-  password: 'require|minLength(6)'
+  name: "require|minLength(2)|maxLength(50)",
+  email: "require|email",
+  password: "require|minLength(6)",
 };
 
-const validator = FormValidator.init('#myForm', schema, (data) => {
-  console.log('Form is valid', data);
-}, (errors) => {
-  console.log('Validation errors', errors);
-});
+const validator = FormValidator.init(
+  "#myForm",
+  schema,
+  (data) => {
+    console.log("Form is valid", data);
+  },
+  (errors) => {
+    console.log("Validation errors", errors);
+  },
+);
 
 validator.enableLiveValidation();
 ```
@@ -61,10 +65,10 @@ validator.enableLiveValidation();
 Enable real-time validation on specific events:
 
 ```js
-validator.enableLiveValidation(['blur', 'change', 'input']);
+validator.enableLiveValidation(["blur", "change", "input"]);
 ```
 
-*Default events: blur and change.*
+_Default events: blur and change._
 
 ---
 
@@ -91,10 +95,10 @@ validator.reset();
 Example:
 
 ```js
-const validator = FormValidator.init('#myForm', schema, onValid, onError, {
-  errorElement: 'span',
-  errorClass: 'input-error',
-  errorId: 'error-@{field}'
+const validator = FormValidator.init("#myForm", schema, onValid, onError, {
+  errorElement: "span",
+  errorClass: "input-error",
+  errorId: "error-@{field}",
 });
 ```
 
@@ -105,7 +109,7 @@ const validator = FormValidator.init('#myForm', schema, onValid, onError, {
 ### String Format:
 
 ```js
-name: 'require|minLength(2)|maxLength(20)'
+name: "require|minLength(2)|maxLength(20)";
 ```
 
 ### Object Format with Custom Messages:
@@ -129,9 +133,9 @@ name: {
 
 ```js
 const schema = {
-  resume: 'require|maxFiles(1)|maxFileSize(500kb)|fileAccepts(pdf,docx)',
-  date_of_birth: 'require|date|dateBefore(2017-01-01)|dateAfter(1990-01-01)',
-  portfolio_link: 'optional|url'
+  resume: "require|maxFiles(1)|maxFileSize(500kb)|fileAccepts(pdf,docx)",
+  date_of_birth: "require|date|dateBefore(2017-01-01)|dateAfter(1990-01-01)",
+  portfolio_link: "optional|url",
 };
 ```
 
@@ -139,7 +143,7 @@ const schema = {
 
 ## 🔗 Additional Resources
 
-* [Custom Rule Registration](./custom-rules.md)
-* [Express.js Plugin Guide](./express.md)
-* [Error Formatter Guide](./error-formatter.md)
-* [Rules and Processors Reference](./rules-and-processors.md)
+- [Custom Rule Registration](./custom-rules.md)
+- [Express.js Plugin Guide](./express.md)
+- [Error Formatter Guide](./error-formatter.md)
+- [Rules and Processors Reference](./rules-and-processors.md)

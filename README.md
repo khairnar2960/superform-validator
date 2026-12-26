@@ -14,17 +14,17 @@ A powerful, flexible, and universal JavaScript form validation library that supp
 
 ## 🚀 Features
 
-| Feature                            | Supported      |
-| ---------------------------------- | -------------- |
-| Native HTML Form Validation        | ✅ Yes         |
-| Express.js Integration             | ✅ Yes         |
-| File Input Validation              | ✅ Yes         |
-| Type Casting & Pre/Post Processors | ✅ Yes         |
-| Live Validation Support            | ✅ Yes         |
-| Custom Rule Registration           | ✅ Yes         |
-| Flexible Error Formatting Engine   | ✅ Yes         |
-| TypeScript Ready                   | ✅ Yes         |
-| React Support                      | ✅ Yes         |
+| Feature                            | Supported |
+| ---------------------------------- | --------- |
+| Native HTML Form Validation        | ✅ Yes    |
+| Express.js Integration             | ✅ Yes    |
+| File Input Validation              | ✅ Yes    |
+| Type Casting & Pre/Post Processors | ✅ Yes    |
+| Live Validation Support            | ✅ Yes    |
+| Custom Rule Registration           | ✅ Yes    |
+| Flexible Error Formatting Engine   | ✅ Yes    |
+| TypeScript Ready                   | ✅ Yes    |
+| React Support                      | ✅ Yes    |
 
 ---
 
@@ -37,8 +37,8 @@ npm install superform-validator
 ### Requirements
 
 - **Node.js**: `>= 22.22.2` (tested on Node 22, 24, and 26)
-- **React** *(optional, for `superform-validator/react`)*: `react >= 18`, `react-dom >= 18`
-- **Express** *(optional, for `superform-validator/express`)*: `@types/express ^5.0.3` (for TypeScript)
+- **React** _(optional, for `superform-validator/react`)_: `react >= 18`, `react-dom >= 18`
+- **Express** _(optional, for `superform-validator/express`)_: `@types/express ^5.0.3` (for TypeScript)
 
 ### CDN Usage
 
@@ -65,24 +65,36 @@ npm install superform-validator
 ### HTML Form
 
 ```js
-const validator = FormValidator.init('#myForm', schema, onValid, onError, options);
+const validator = FormValidator.init(
+  "#myForm",
+  schema,
+  onValid,
+  onError,
+  options,
+);
 validator.enableLiveValidation();
 ```
 
 ### Express Middleware
 
 ```js
-app.get('/users', expressValidator.validateQuery({
-  page: 'require|integer|gt(0)|cast::integer'
-}), (req, res) => {
-  res.json(req.validated);
-});
+app.get(
+  "/users",
+  expressValidator.validateQuery({
+    page: "require|integer|gt(0)|cast::integer",
+  }),
+  (req, res) => {
+    res.json(req.validated);
+  },
+);
 ```
 
 ### Error Formatter
 
 ```js
-const msg = ErrorFormatter.format('Welcome @{user.name || "Guest"}', { user: {} });
+const msg = ErrorFormatter.format('Welcome @{user.name || "Guest"}', {
+  user: {},
+});
 ```
 
 ---
@@ -107,7 +119,7 @@ const msg = ErrorFormatter.format('Welcome @{user.name || "Guest"}', { user: {} 
 ## 🔄 Live Validation
 
 ```js
-validator.enableLiveValidation(['blur', 'change', 'input']);
+validator.enableLiveValidation(["blur", "change", "input"]);
 ```
 
 Default events: `blur`, `change`.
@@ -117,18 +129,21 @@ Default events: `blur`, `change`.
 ## 🔧 Custom Rule Registration
 
 ```js
-FormValidator.registerRule({
-  name: 'isEven',
-  paramType: 'none',
-  argumentType: 'integer',
-  aliases: [],
-  validators: [
-    {
-      callback: (value) => parseInt(value) % 2 === 0,
-      message: '@{field} must be an even number'
-    }
-  ]
-}, 'integer');
+FormValidator.registerRule(
+  {
+    name: "isEven",
+    paramType: "none",
+    argumentType: "integer",
+    aliases: [],
+    validators: [
+      {
+        callback: (value) => parseInt(value) % 2 === 0,
+        message: "@{field} must be an even number",
+      },
+    ],
+  },
+  "integer",
+);
 ```
 
 ---
@@ -168,12 +183,12 @@ FormValidator.registerRule({
 
 Supported rules include:
 
-* `require`, `minLength`, `maxLength`, `length`, `email`, `integer`, `float`, `mobile`
-* `file::maxFiles`, `file::maxSize`, `file::accepts`
-* Pre/Post processors like `trim`, `case::camel`, `case::upper`
-* Casting: `cast::integer`, `cast::boolean`, `cast::float`
-* Full list available in detailed rule reference (coming soon)
-> [Full list of available rules and processors](./docs/rules-and-processors.md)
+- `require`, `minLength`, `maxLength`, `length`, `email`, `integer`, `float`, `mobile`
+- `file::maxFiles`, `file::maxSize`, `file::accepts`
+- Pre/Post processors like `trim`, `case::camel`, `case::upper`
+- Casting: `cast::integer`, `cast::boolean`, `cast::float`
+- Full list available in detailed rule reference (coming soon)
+  > [Full list of available rules and processors](./docs/rules-and-processors.md)
 
 ---
 
@@ -213,8 +228,8 @@ Supports advanced formatting with nested access, fallbacks, and string modifiers
 
 ## 🌟 Planned Features
 
-* 🌐 Multi-language support
-* 👥 Field grouping and nested schema support
+- 🌐 Multi-language support
+- 👥 Field grouping and nested schema support
 
 ---
 
@@ -241,4 +256,4 @@ Released under the [MIT License](LICENSE)
 
 Made with ❤️ by **Harshal Khairnar**  
 Founder, [Hitraa Technologies](https://hitraa.com)  
-📧 [harshal@hitraa.com](mailto:harshal@hitraa.com)  
+📧 [harshal@hitraa.com](mailto:harshal@hitraa.com)

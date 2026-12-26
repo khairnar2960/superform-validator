@@ -7,20 +7,20 @@ Supports nested object paths, array access, chained fallbacks, and powerful stri
 
 ## ✨ Features
 
-* ✅ Dynamic placeholder resolution using `@{...}` syntax
-* 🧬 Supports:
-
+- ✅ Dynamic placeholder resolution using `@{...}` syntax
+- 🧬 Supports:
   - Nested properties: `@{user.name}`
   - Array indices: `@{items[0]}`
   - Mixed notation: `@{config[env].mode}`
-* 🛡 Fallback chaining using `||`:
 
+- 🛡 Fallback chaining using `||`:
   - Supports paths and literals: `@{user.name || user.username || 'Guest'}`
-* 🎛️ String modifiers:
 
+- 🎛️ String modifiers:
   - `trim`, `upper`, `lower`, `capitalize`
   - Example: `@{user.name | upper}`
-* 🔒 Safe handling of missing or invalid paths
+
+- 🔒 Safe handling of missing or invalid paths
 
 ---
 
@@ -29,13 +29,14 @@ Supports nested object paths, array access, chained fallbacks, and powerful stri
 ### 📌 Basic Example
 
 ```ts
-const template = 'User @{user.name} has roles: @{user.roles} and lives in @{user.address.city}.';
+const template =
+  "User @{user.name} has roles: @{user.roles} and lives in @{user.address.city}.";
 const placeholders = {
-	user: {
-		name: 'John',
-		roles: ['Admin', 'Editor'],
-		address: { city: 'Mumbai' },
-	},
+  user: {
+    name: "John",
+    roles: ["Admin", "Editor"],
+    address: { city: "Mumbai" },
+  },
 };
 
 const message = ErrorFormatter.format(template, placeholders);
@@ -50,13 +51,14 @@ console.log(message);
 ### 📌 Fallbacks with Modifiers
 
 ```ts
-const template = "Welcome @{user.name || user.username | upper || 'Guest'}! You have @{user.notifications.length || 0} new messages.";
+const template =
+  "Welcome @{user.name || user.username | upper || 'Guest'}! You have @{user.notifications.length || 0} new messages.";
 const placeholders = {
-	user: {
-		username: 'johndoe',
-		notifications: ['Ping!', 'Alert!']
-		// name is missing
-	}
+  user: {
+    username: "johndoe",
+    notifications: ["Ping!", "Alert!"],
+    // name is missing
+  },
 };
 
 const message = ErrorFormatter.format(template, placeholders);
@@ -71,7 +73,7 @@ console.log(message);
 ```ts
 const template = "Hello, @{user.name | trim | capitalize}!";
 const placeholders = {
-	user: { name: '   sameer' }
+  user: { name: "   sameer" },
 };
 
 const message = ErrorFormatter.format(template, placeholders);
@@ -125,16 +127,16 @@ console.log(message);
 
 ## 🔥 Advanced Notes
 
-* ✅ Multiple fallback candidates are fully supported.
-* ✅ Modifiers are applied **per fallback candidate**.
-* ✅ Arrays are automatically joined as comma-separated strings.
-* ✅ Missing or malformed paths are handled safely (returns empty string).
-* ✅ Supports complex expressions like:
+- ✅ Multiple fallback candidates are fully supported.
+- ✅ Modifiers are applied **per fallback candidate**.
+- ✅ Arrays are automatically joined as comma-separated strings.
+- ✅ Missing or malformed paths are handled safely (returns empty string).
+- ✅ Supports complex expressions like:
   `@{user.name | trim | capitalize || user.username | upper || 'Guest'}`
 
 ## 🔗 Additional Resources
 
-* [HTML Form Validator](./html-form.md)
-* [Custom Rule Registration](./custom-rules.md)
-* [Express.js Plugin Guide](./express.md)
-* [Rules and Processors Reference](./rules-and-processors.md)
+- [HTML Form Validator](./html-form.md)
+- [Custom Rule Registration](./custom-rules.md)
+- [Express.js Plugin Guide](./express.md)
+- [Rules and Processors Reference](./rules-and-processors.md)

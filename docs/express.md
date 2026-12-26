@@ -4,20 +4,20 @@ A powerful and flexible Express.js plugin for validating request data using the 
 
 Supports:
 
-* ✅ Middleware Mode
-* ✅ Callback Mode
-* ✅ Body, Query, and Params validation
-* ✅ TypeScript Support with Request Augmentation
+- ✅ Middleware Mode
+- ✅ Callback Mode
+- ✅ Body, Query, and Params validation
+- ✅ TypeScript Support with Request Augmentation
 
 ---
 
 ## 🚀 Features
 
-* 📂 Validate `body`, `query`, `params` easily
-* 🧩 Supports both middleware and callback modes
-* ⚙️ Clean `req.validated` data storage
-* ✅ TypeScript request augmentation
-* 🔧 Flexible: validate any custom payload using `req.validate`
+- 📂 Validate `body`, `query`, `params` easily
+- 🧩 Supports both middleware and callback modes
+- ⚙️ Clean `req.validated` data storage
+- ✅ TypeScript request augmentation
+- 🔧 Flexible: validate any custom payload using `req.validate`
 
 ---
 
@@ -34,11 +34,11 @@ npm install superform-validator
 ### Register Plugin
 
 ```js
-const express = require('express');
-const validator = require('superform-validator/express');
+const express = require("express");
+const validator = require("superform-validator/express");
 
 const app = express();
-app.use(validator.plugin); // If using in callback mode 
+app.use(validator.plugin); // If using in callback mode
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -56,11 +56,11 @@ app.use(express.urlencoded({ extended: false }));
 
 ```js
 const queryMiddleware = validator.validateQuery({
-  page: 'require|integer|integer::gt(0)|cast::integer',
-  limit: 'optional|integer|integer::between(10,100)|default(10)|cast::integer'
+  page: "require|integer|integer::gt(0)|cast::integer",
+  limit: "optional|integer|integer::between(10,100)|default(10)|cast::integer",
 });
 
-app.get('/users', [queryMiddleware], (req, res) => {
+app.get("/users", [queryMiddleware], (req, res) => {
   res.json(req.validated);
 });
 ```
@@ -69,11 +69,11 @@ app.get('/users', [queryMiddleware], (req, res) => {
 
 ```js
 const bodyMiddleware = validator.validateBody({
-  mobile: 'require|integer|mobile|cast::integer',
-  email: 'require|email|maxLength(128)|cast::lower|trim'
+  mobile: "require|integer|mobile|cast::integer",
+  email: "require|email|maxLength(128)|cast::lower|trim",
 });
 
-app.post('/users', [bodyMiddleware], (req, res) => {
+app.post("/users", [bodyMiddleware], (req, res) => {
   res.json(req.validated);
 });
 ```
@@ -82,11 +82,11 @@ app.post('/users', [bodyMiddleware], (req, res) => {
 
 ```js
 const paramMiddleware = validator.validateParams({
-  mobile: 'require|integer|mobile|cast::integer',
-  email: 'require|email|maxLength(128)|cast::lower|trim'
+  mobile: "require|integer|mobile|cast::integer",
+  email: "require|email|maxLength(128)|cast::lower|trim",
 });
 
-app.get('/users/:mobile/:email', [paramMiddleware], (req, res) => {
+app.get("/users/:mobile/:email", [paramMiddleware], (req, res) => {
   res.json(req.validated);
 });
 ```
@@ -96,8 +96,8 @@ app.get('/users/:mobile/:email', [paramMiddleware], (req, res) => {
 ## ✅ Callback Mode (_Requires Plugin Registration_)
 
 ```js
-const express = require('express');
-const validator = require('superform-validator/express');
+const express = require("express");
+const validator = require("superform-validator/express");
 
 const app = express();
 app.use(validator.plugin); // <== register plugin
@@ -106,10 +106,11 @@ app.use(validator.plugin); // <== register plugin
 ### Validate Query
 
 ```js
-app.get('/users', async (req, res) => {
+app.get("/users", async (req, res) => {
   const validation = await req.validateQuery({
-    page: 'require|integer|integer::gt(0)|cast::integer',
-    limit: 'optional|integer|integer::between(10,100)|default(10)|cast::integer'
+    page: "require|integer|integer::gt(0)|cast::integer",
+    limit:
+      "optional|integer|integer::between(10,100)|default(10)|cast::integer",
   });
 
   if (validation.valid) {
@@ -123,10 +124,10 @@ app.get('/users', async (req, res) => {
 ### Validate Body
 
 ```js
-app.post('/users', async (req, res) => {
+app.post("/users", async (req, res) => {
   const validation = await req.validateBody({
-    mobile: 'require|integer|mobile|cast::integer',
-    email: 'require|email|maxLength(128)|cast::lower|trim'
+    mobile: "require|integer|mobile|cast::integer",
+    email: "require|email|maxLength(128)|cast::lower|trim",
   });
 
   if (validation.valid) {
@@ -140,10 +141,10 @@ app.post('/users', async (req, res) => {
 ### Validate Route Parameters
 
 ```js
-app.get('/users/:mobile/:email', async (req, res) => {
+app.get("/users/:mobile/:email", async (req, res) => {
   const validation = await req.validateParams({
-    mobile: 'require|integer|mobile|cast::integer',
-    email: 'require|email|maxLength(128)|cast::lower|trim'
+    mobile: "require|integer|mobile|cast::integer",
+    email: "require|email|maxLength(128)|cast::lower|trim",
   });
 
   if (validation.valid) {
@@ -159,12 +160,15 @@ app.get('/users/:mobile/:email', async (req, res) => {
 ## ✅ Custom Validation (Any Data Source)
 
 ```js
-app.post('/custom', async (req, res) => {
+app.post("/custom", async (req, res) => {
   const customPayload = req.headers;
 
-  const validation = await req.validate({
-    authorization: 'require|startsWith(Bearer )'
-  }, customPayload);
+  const validation = await req.validate(
+    {
+      authorization: "require|startsWith(Bearer )",
+    },
+    customPayload,
+  );
 
   if (validation.valid) {
     res.json(validation.validated);
@@ -211,6 +215,7 @@ app.get(
   }
 );
 ```
+
 ---
 
 ## 📂 Validation Result Structure
@@ -298,17 +303,17 @@ req.validateQuery(schema); // Validate req.query
 
 ## 🛠️ Summary
 
-| Feature                  | Supported              |
-| ------------------------ | ---------------------- |
-| Middleware Mode          | ✅ Yes                 |
-| Callback Mode            | ✅ Yes                 |
-| Custom Source Validation | ✅ Yes                 |
-| TypeScript Integration   | ✅ Yes                 |
-| Custom Error Handling    | ✅ Yes                 |
+| Feature                  | Supported |
+| ------------------------ | --------- |
+| Middleware Mode          | ✅ Yes    |
+| Callback Mode            | ✅ Yes    |
+| Custom Source Validation | ✅ Yes    |
+| TypeScript Integration   | ✅ Yes    |
+| Custom Error Handling    | ✅ Yes    |
 
 ## 🔗 Additional Resources
 
-* [HTML Form Validator](./html-form.md)
-* [Custom Rule Registration](./custom-rules.md)
-* [Error Formatter Guide](./error-formatter.md)
-* [Rules and Processors Reference](./rules-and-processors.md)
+- [HTML Form Validator](./html-form.md)
+- [Custom Rule Registration](./custom-rules.md)
+- [Error Formatter Guide](./error-formatter.md)
+- [Rules and Processors Reference](./rules-and-processors.md)

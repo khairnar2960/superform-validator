@@ -9,7 +9,7 @@ SuperForm Validator allows you to define your own validation rules to fit any sp
 ### Using `custom(/regex/flag)`
 
 ```js
-quantity: 'require|integer|custom(/^\d*[05]$/)'
+quantity: "require|integer|custom(/^\d*[05]$/)";
 ```
 
 > In-String regex also supports flags (i,g,m...)
@@ -50,7 +50,7 @@ or using instance:
 validator.registerRule(schema, type);
 ```
 
-* **Must be registered before** calling `FormValidator.init`.
+- **Must be registered before** calling `FormValidator.init`.
 
 ---
 
@@ -69,48 +69,55 @@ validator.registerRule(schema, type);
 #### 📌 Example: Custom Even Number Rule
 
 ```js
-FormValidator.registerRule({
-  name: 'isEven',
-  paramType: 'none',
-  argumentType: 'integer',
-  aliases: ['even'],
-  validators: [
-    {
-      callback: (value) => parseInt(value) % 2 === 0,
-      message: '@{field} must be an even number'
-    }
-  ]
-}, 'integer');
+FormValidator.registerRule(
+  {
+    name: "isEven",
+    paramType: "none",
+    argumentType: "integer",
+    aliases: ["even"],
+    validators: [
+      {
+        callback: (value) => parseInt(value) % 2 === 0,
+        message: "@{field} must be an even number",
+      },
+    ],
+  },
+  "integer",
+);
 ```
 
 Use in schema:
 
 ```js
-age: 'require|integer|integer::isEven'
+age: "require|integer|integer::isEven";
 ```
 
 ---
 
 ### 🎛 Supported `paramType`
 
-* `none`: No parameter required (e.g. integer, email, mobile).
-* `single`: One parameter (e.g. minLength(5)).
-* `range`: Two parameters (e.g. between(5,10)).
-* `list`: Comma-separated list (e.g. inList(a,b,c)).
-* `fileSize`: For file rules.
-* `fieldReference`: Refers to another field (e.g. match(password)).
-* `fieldEquals`: Must be equal to another field value.
+- `none`: No parameter required (e.g. integer, email, mobile).
+- `single`: One parameter (e.g. minLength(5)).
+- `range`: Two parameters (e.g. between(5,10)).
+- `list`: Comma-separated list (e.g. inList(a,b,c)).
+- `fileSize`: For file rules.
+- `fieldReference`: Refers to another field (e.g. match(password)).
+- `fieldEquals`: Must be equal to another field value.
 
 ---
 
 ### 🔧 Validator Callback Signature
 
 ```ts
-type callback = (value: any, param: any, fields: Record<string, Field>) => boolean;
+type callback = (
+  value: any,
+  param: any,
+  fields: Record<string, Field>,
+) => boolean;
 
 interface Field {
-  name: string,
-  value: any,
+  name: string;
+  value: any;
 }
 ```
 
@@ -119,23 +126,26 @@ interface Field {
 ### 📚 Advanced Schema Example
 
 ```js
-FormValidator.registerRule({
-  name: 'isMultiple',
-  paramType: 'single',
-  argumentType: 'integer',
-  aliases: ['multipleOf'],
-  validators: [
-    {
-      callback: (value, param) => parseInt(value) % param === 0,
-      message: '@{field} must be a multiple of @{param}'
-    }
-  ]
-}, 'integer');
+FormValidator.registerRule(
+  {
+    name: "isMultiple",
+    paramType: "single",
+    argumentType: "integer",
+    aliases: ["multipleOf"],
+    validators: [
+      {
+        callback: (value, param) => parseInt(value) % param === 0,
+        message: "@{field} must be a multiple of @{param}",
+      },
+    ],
+  },
+  "integer",
+);
 
 // Usage
-quantity: 'require|integer|integer::isMultiple(5)'
+quantity: "require|integer|integer::isMultiple(5)";
 // OR
-quantity: 'require|integer|multipleOf(5)'
+quantity: "require|integer|multipleOf(5)";
 // Error message `Quantity must be a multiple of 5`
 ```
 
@@ -143,7 +153,7 @@ quantity: 'require|integer|multipleOf(5)'
 
 ## 🔗 Additional Resources
 
-* [HTML Form Validator](./html-form.md)
-* [Express.js Plugin Guide](./express.md)
-* [Error Formatter Guide](./error-formatter.md)
-* [Rules and Processors Reference](./rules-and-processors.md)
+- [HTML Form Validator](./html-form.md)
+- [Express.js Plugin Guide](./express.md)
+- [Error Formatter Guide](./error-formatter.md)
+- [Rules and Processors Reference](./rules-and-processors.md)
