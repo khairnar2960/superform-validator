@@ -34,6 +34,12 @@ A powerful, flexible, and universal JavaScript form validation library that supp
 npm install superform-validator
 ```
 
+### Requirements
+
+- **Node.js**: `>= 22.22.2` (tested on Node 22, 24, and 26)
+- **React** *(optional, for `superform-validator/react`)*: `react >= 18`, `react-dom >= 18`
+- **Express** *(optional, for `superform-validator/express`)*: `@types/express ^5.0.3` (for TypeScript)
+
 ### CDN Usage
 
 ```html
