@@ -87,4 +87,27 @@ describe('React middleware hooks', () => {
         expect(result.valid).toBe(false);
         expect(form.control.formState.errors['user.email']).toBeFalsy();
     });
+
+    it('ignores __proto__ and constructor paths in setFieldValue and unregister', async () => {
+        const schema = { name: 'require' } as any;
+        let api: any = null;
+
+        function Tester() {
+            const form = useForm(schema, { initialValues: { name: 'ok' } });
+            useEffect(() => {
+                api = form;
+            }, [form]);
+            return null;
+        }
+
+        render(React.createElement(Tester));
+
+        await act(async () => {
+            await api.setFieldValue('__proto__.polluted', 'yes');
+            await api.setFieldValue('constructor.prototype.polluted', 'yes');
+            api.unregister('__proto__.polluted');
+        });
+
+        expect(({} as any).polluted).toBeUndefined();
+    });
 });

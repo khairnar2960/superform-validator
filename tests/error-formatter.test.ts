@@ -154,4 +154,10 @@ describe('ErrorFormatter', () => {
     it('returns empty string for completely invalid expressions', () => {
         expect(ErrorFormatter.format('@{::invalid-expression}')).toBe('');
     });
+
+    it('does not resolve prototype or constructor properties', () => {
+        expect(ErrorFormatter.format('@{constructor.name || "safe"}', { name: 'a' })).toBe('safe');
+        expect(ErrorFormatter.format('@{__proto__.polluted || "safe"}', { name: 'a' })).toBe('safe');
+        expect(ErrorFormatter.format('@{toString || "safe"}', { name: 'a' })).toBe('safe');
+    });
 });
