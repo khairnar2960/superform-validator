@@ -1,12 +1,13 @@
 import type { NextFunction, Request, Response } from 'express';
 import { validate } from '../core/validator-engine.js';
 import { parseSchema, type RawSchema } from '../core/schema-parser.js';
-import type { InferSchema } from '../core/type-inference.js';
+import type { AnySchema, InferSchema } from '../core/type-inference.js';
+import { BaseSchema } from '../fluent/v.js';
 import { collectErrors } from '../utils/helpers.js';
 
-export type { InferSchema, RawSchema };
+export type { AnySchema, InferSchema, RawSchema };
 
-export interface ValidResponse<T extends RawSchema = RawSchema> {
+export interface ValidResponse<T extends AnySchema = AnySchema> {
     valid: true;
     validated: InferSchema<T>;
 }
@@ -22,12 +23,12 @@ export interface InvalidResponse {
     errors: Record<string, InvalidError>;
 }
 
-export type ValidationResult<T extends RawSchema = RawSchema> = ValidResponse<T> | InvalidResponse;
+export type ValidationResult<T extends AnySchema = AnySchema> = ValidResponse<T> | InvalidResponse;
 
 export interface ValidatedSchemas {
-    body?: RawSchema;
-    params?: RawSchema;
-    query?: RawSchema;
+    body?: AnySchema;
+    params?: AnySchema;
+    query?: AnySchema;
 }
 
 export interface ValidatedRequest<
@@ -36,9 +37,9 @@ export interface ValidatedRequest<
     ResBody = unknown,
     ReqBody = unknown,
     ReqQuery = Record<string, unknown>,
-> extends Request<P, ResBody, ReqBody, ReqQuery> {
+> extends Omit<Request<P, ResBody, ReqBody, ReqQuery>, 'validated'> {
     validated: {
-        [K in keyof TSchemas]: TSchemas[K] extends RawSchema ? InferSchema<TSchemas[K]> : never;
+        [K in keyof TSchemas]: TSchemas[K] extends AnySchema ? InferSchema<TSchemas[K]> : never;
     };
 }
 
@@ -62,23 +63,23 @@ export interface ValidateOptions {
 export interface JsonResponse {
     status: string;
     message: string;
-    errors?: any[] | object;
+    errors?: unknown[] | object;
 }
 
 declare module 'express-serve-static-core' {
     interface Request {
         validated: {
-            body?: Record<string, any>;
-            params?: Record<string, any>;
-            query?: Record<string, any>;
+            body?: Record<string, unknown>;
+            params?: Record<string, unknown>;
+            query?: Record<string, unknown>;
         };
-        validate: <T extends RawSchema>(
+        validate: <T extends AnySchema>(
             schema: T,
-            data: Record<string, any>,
+            data: Record<string, unknown>,
         ) => Promise<ValidationResult<T>>;
-        validateBody: <T extends RawSchema>(schema: T) => Promise<ValidationResult<T>>;
-        validateParams: <T extends RawSchema>(schema: T) => Promise<ValidationResult<T>>;
-        validateQuery: <T extends RawSchema>(schema: T) => Promise<ValidationResult<T>>;
+        validateBody: <T extends AnySchema>(schema: T) => Promise<ValidationResult<T>>;
+        validateParams: <T extends AnySchema>(schema: T) => Promise<ValidationResult<T>>;
+        validateQuery: <T extends AnySchema>(schema: T) => Promise<ValidationResult<T>>;
     }
 }
 
@@ -103,19 +104,31 @@ const parseGrouped = (
     return data;
 };
 
-const validationHandler = async <T extends RawSchema>(
+const runFluentValidation = async <T extends BaseSchema<unknown>>(
     schema: T,
-    data: Record<string, any> = {},
+    data: unknown,
 ): Promise<ValidationResult<T>> => {
-    const validated = await validate(parseSchema(schema), data || {});
+    const res = await schema.safeParseAsync(data);
+    if (res.success) {
+        return { valid: true, validated: res.data as InferSchema<T> };
+    }
+    const errors: Record<string, InvalidError> = {};
+    for (const issue of res.issues) {
+        const path = issue.path.join('.') || '_root';
+        errors[path] = { field: path, rule: issue.code, error: issue.message };
+    }
+    return { valid: false, errors };
+};
 
+const runParsedValidation = async <T extends RawSchema>(
+    parsed: ReturnType<typeof parseSchema>,
+    data: Record<string, unknown> = {},
+): Promise<ValidationResult<T>> => {
+    const validated = await validate(parsed, data || {});
     const errors = collectErrors(validated);
 
     if (Object.keys(errors).length) {
-        return {
-            valid: false,
-            errors,
-        };
+        return { valid: false, errors };
     }
 
     return {
@@ -126,14 +139,26 @@ const validationHandler = async <T extends RawSchema>(
     };
 };
 
-export const plugin = (req: Request, res: Response, next: NextFunction) => {
-    req.validate = async <T extends RawSchema>(schema: T, data: Record<string, any>) =>
+const validationHandler = async <T extends AnySchema>(
+    schema: T,
+    data: Record<string, unknown> = {},
+): Promise<ValidationResult<T>> => {
+    if (schema instanceof BaseSchema) {
+        return runFluentValidation(schema, data) as Promise<ValidationResult<T>>;
+    }
+    return runParsedValidation<T & RawSchema>(parseSchema(schema as RawSchema), data) as Promise<
+        ValidationResult<T>
+    >;
+};
+
+export const plugin = (req: Request, _res: Response, next: NextFunction) => {
+    req.validate = async <T extends AnySchema>(schema: T, data: Record<string, unknown>) =>
         await validationHandler(schema, data);
-    req.validateBody = async <T extends RawSchema>(schema: T) =>
+    req.validateBody = async <T extends AnySchema>(schema: T) =>
         await validationHandler(schema, req.body);
-    req.validateParams = async <T extends RawSchema>(schema: T) =>
+    req.validateParams = async <T extends AnySchema>(schema: T) =>
         await validationHandler(schema, req.params);
-    req.validateQuery = async <T extends RawSchema>(schema: T) =>
+    req.validateQuery = async <T extends AnySchema>(schema: T) =>
         await validationHandler(schema, req.query);
     next();
 };
@@ -156,20 +181,27 @@ const buildErrorResponse = (
     return res.status(options?.response?.statusCode || 400).json(response);
 };
 
-export const validateBody = <T extends RawSchema>(
+const createValidationMiddleware = <T extends AnySchema>(
+    source: 'body' | 'params' | 'query',
+    defaultMessage: string,
     schema: T,
     options: Partial<ValidateOptions> = {},
 ) => {
+    const parsed = schema instanceof BaseSchema ? null : parseSchema(schema as RawSchema);
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const validation = await validationHandler(schema, req.body || {});
+            const input = (req[source] as Record<string, unknown>) || {};
+            const validation =
+                schema instanceof BaseSchema
+                    ? ((await runFluentValidation(schema, input)) as ValidationResult<T>)
+                    : ((await runParsedValidation(parsed!, input)) as ValidationResult<T>);
 
             if (!validation.valid) {
-                buildErrorResponse(validation.errors, res, options, 'Body validation failed');
+                buildErrorResponse(validation.errors, res, options, defaultMessage);
                 return;
             }
 
-            req.validated = { ...req.validated, body: validation.validated };
+            req.validated = { ...req.validated, [source]: validation.validated };
             next();
         } catch (err) {
             next(err);
@@ -177,47 +209,20 @@ export const validateBody = <T extends RawSchema>(
     };
 };
 
-export const validateParams = <T extends RawSchema>(
+export const validateBody = <T extends AnySchema>(
     schema: T,
     options: Partial<ValidateOptions> = {},
-) => {
-    return async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const validation = await validationHandler(schema, req.params || {});
+) => createValidationMiddleware('body', 'Body validation failed', schema, options);
 
-            if (!validation.valid) {
-                buildErrorResponse(validation.errors, res, options, 'Parameters validation failed');
-                return;
-            }
-
-            req.validated = { ...req.validated, params: validation.validated };
-            next();
-        } catch (err) {
-            next(err);
-        }
-    };
-};
-
-export const validateQuery = <T extends RawSchema>(
+export const validateParams = <T extends AnySchema>(
     schema: T,
     options: Partial<ValidateOptions> = {},
-) => {
-    return async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const validation = await validationHandler(schema, req.query || {});
+) => createValidationMiddleware('params', 'Parameters validation failed', schema, options);
 
-            if (!validation.valid) {
-                buildErrorResponse(validation.errors, res, options, 'Query validation failed');
-                return;
-            }
-
-            req.validated = { ...req.validated, query: validation.validated };
-            next();
-        } catch (err) {
-            next(err);
-        }
-    };
-};
+export const validateQuery = <T extends AnySchema>(
+    schema: T,
+    options: Partial<ValidateOptions> = {},
+) => createValidationMiddleware('query', 'Query validation failed', schema, options);
 
 const validator = {
     plugin,
