@@ -3,7 +3,7 @@ import pkg from './package.json' with { type: 'json' };
 const { version } = pkg;
 
 export default {
-    input: 'dist/core/validator.js',
+    input: 'dist/dom.js',
     output: [
         {
             file: 'dist/form-validator.js',
