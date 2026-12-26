@@ -1,12 +1,23 @@
 import { useState, useCallback, useMemo, useRef } from 'react';
 import { validate as validator } from '../core/validator-engine.js';
 import { parseSchema, type RawSchema } from '../core/schema-parser.js';
+import type { InferSchema } from '../core/type-inference.js';
 
-export interface ReactValidationResult<T> {
-    valid: boolean;
-    validated?: Record<keyof T, any>;
-    errors?: Record<keyof T, string>;
-}
+export type { InferSchema, RawSchema };
+
+export type FieldPath<T extends RawSchema> = (keyof T & string) | (string & {});
+
+export type ReactValidationResult<T extends RawSchema = RawSchema> =
+    | {
+          valid: true;
+          validated: InferSchema<T>;
+          errors?: never;
+      }
+    | {
+          valid: false;
+          errors: Partial<Record<keyof T, string>>;
+          validated?: never;
+      };
 
 /**
  * Validate a plain values object against the provided raw schema.
@@ -14,7 +25,7 @@ export interface ReactValidationResult<T> {
  */
 export async function validate<T extends RawSchema>(
     schema: T,
-    values: Record<keyof T, any> = {} as Record<keyof T, any>,
+    values: Record<string, any> = {},
 ): Promise<ReactValidationResult<T>> {
     const parsed = parseSchema(schema);
     const validatedMap = await validator(parsed, values || {});
@@ -34,7 +45,7 @@ export async function validate<T extends RawSchema>(
                 field,
                 processedValue,
             ]),
-        ) as Record<keyof T, any>,
+        ) as InferSchema<T>,
     };
 }
 
@@ -109,23 +120,23 @@ const deepEqual = (a: any, b: any) => {
  * ```
  */
 export function useValidator<T extends RawSchema>(schema: T) {
-    const [errors, setErrors] = useState<Record<keyof T, string>>({} as Record<keyof T, string>);
-    const [validated, setValidated] = useState<Record<keyof T, any>>({} as Record<keyof T, any>);
+    const [errors, setErrors] = useState<Partial<Record<keyof T, string>>>({});
+    const [validated, setValidated] = useState<Partial<InferSchema<T>>>({});
 
     const parsedSchema = useMemo(() => parseSchema(schema), [schema]);
 
     const runValidate = useCallback(
-        async (values: Record<keyof T, any> = {} as Record<keyof T, any>) => {
+        async (values: Record<string, any> = {}): Promise<ReactValidationResult<T>> => {
             const validatedMap = await validator(parsedSchema, values || {});
             const invalid = Object.entries(validatedMap)
                 .filter(([_, { valid }]) => valid === false)
                 .map(([field, { error }]) => [field, error]);
 
             if (invalid.length) {
-                const errObj = Object.fromEntries(invalid);
+                const errObj = Object.fromEntries(invalid) as Partial<Record<keyof T, string>>;
                 setErrors(errObj);
-                setValidated({} as Record<keyof T, any>);
-                return { valid: false, errors: errObj } as ReactValidationResult<T>;
+                setValidated({});
+                return { valid: false, errors: errObj };
             }
 
             const validatedObj = Object.fromEntries(
@@ -133,10 +144,10 @@ export function useValidator<T extends RawSchema>(schema: T) {
                     field,
                     processedValue,
                 ]),
-            ) as Record<keyof T, any>;
-            setErrors({} as Record<keyof T, string>);
+            ) as InferSchema<T>;
+            setErrors({});
             setValidated(validatedObj);
-            return { valid: true, validated: validatedObj } as ReactValidationResult<T>;
+            return { valid: true, validated: validatedObj };
         },
         [parsedSchema],
     );
@@ -154,17 +165,17 @@ export function useValidator<T extends RawSchema>(schema: T) {
      */
     const handleSubmit = useCallback(
         (
-            onValid: (validated: Record<keyof T, any>) => void,
-            onInvalid?: (errors: Record<keyof T, string>) => void,
+            onValid: (validated: InferSchema<T>) => void,
+            onInvalid?: (errors: Partial<Record<keyof T, string>>) => void,
         ) => {
-            return async (e?: React.FormEvent, values?: Record<keyof T, any>) => {
+            return async (e?: React.FormEvent, values?: Record<string, any>) => {
                 if (e && typeof (e as any).preventDefault === 'function')
                     (e as any).preventDefault();
-                const result = await runValidate(values || ({} as Record<keyof T, any>));
+                const result = await runValidate(values || {});
                 if (result.valid) {
-                    onValid(result.validated || ({} as Record<keyof T, any>));
+                    onValid(result.validated);
                 } else if (onInvalid) {
-                    onInvalid(result.errors || ({} as Record<keyof T, string>));
+                    onInvalid(result.errors);
                 }
             };
         },
@@ -172,8 +183,8 @@ export function useValidator<T extends RawSchema>(schema: T) {
     );
 
     const reset = useCallback(() => {
-        setErrors({} as Record<keyof T, string>);
-        setValidated({} as Record<keyof T, any>);
+        setErrors({});
+        setValidated({});
     }, []);
 
     return { errors, validated, validate: runValidate, handleSubmit, reset };
@@ -211,29 +222,27 @@ export function useForm<T extends RawSchema>(
         validateOnBlur = true,
     } = options;
 
-    const [values, setValues] = useState<Record<keyof T, any>>(initialValues);
+    const [values, setValues] = useState<Record<string, any>>(initialValues);
     const [errors, setErrors] = useState<Partial<Record<keyof T, string>>>({});
-    const [validated, setValidated] = useState<Record<string, any>>({});
+    const [validated, setValidated] = useState<Partial<InferSchema<T>>>({});
     const [touched, setTouched] = useState<Record<string, boolean>>({});
     const [dirty, setDirty] = useState<Record<string, boolean>>({});
-    const initialRef = useRef<Record<keyof T, any>>(initialValues);
+    const initialRef = useRef<Record<string, any>>(initialValues);
 
     const parsedSchema = useMemo(() => parseSchema(schema), [schema]);
 
     const runValidate = useCallback(
-        async (vals: Record<keyof T, any> = values) => {
-            const validatedMap = await validator(parsedSchema, vals as Record<string, any>);
+        async (vals: Record<string, any> = values): Promise<ReactValidationResult<T>> => {
+            const validatedMap = await validator(parsedSchema, vals);
             const invalid = Object.entries(validatedMap)
                 .filter(([_, { valid }]) => valid === false)
                 .map(([field, { error }]) => [field, error]);
 
             if (invalid.length) {
-                setErrors(Object.fromEntries(invalid));
+                const errObj = Object.fromEntries(invalid) as Partial<Record<keyof T, string>>;
+                setErrors(errObj);
                 setValidated({});
-                return {
-                    valid: false,
-                    errors: Object.fromEntries(invalid),
-                } as ReactValidationResult<T>;
+                return { valid: false, errors: errObj };
             }
 
             const validatedObj = Object.fromEntries(
@@ -241,16 +250,16 @@ export function useForm<T extends RawSchema>(
                     field,
                     processedValue,
                 ]),
-            );
+            ) as InferSchema<T>;
             setErrors({});
             setValidated(validatedObj);
-            return { valid: true, validated: validatedObj } as ReactValidationResult<T>;
+            return { valid: true, validated: validatedObj };
         },
         [parsedSchema],
     );
 
     const setFieldValue = useCallback(
-        async (name: string, value: any) => {
+        async (name: FieldPath<T>, value: any) => {
             const next = { ...values } as Record<string, any>;
             setAt(next, name, value);
             setValues(next as Record<keyof T, any>);
@@ -277,7 +286,7 @@ export function useForm<T extends RawSchema>(
 
             const nextValidated = { ...validated } as Record<string, any>;
             unsetAt(nextValidated, name);
-            setValidated(nextValidated);
+            setValidated(nextValidated as Partial<InferSchema<T>>);
 
             const nextTouched = { ...touched } as Record<string, boolean>;
             unsetAt(nextTouched, name);
@@ -351,17 +360,17 @@ export function useForm<T extends RawSchema>(
 
     const handleSubmit = useCallback(
         (
-            onValid: (validated: Record<keyof T, any>) => void,
-            onInvalid?: (errors: Record<keyof T, string>) => void,
+            onValid: (validated: InferSchema<T>) => void,
+            onInvalid?: (errors: Partial<Record<keyof T, string>>) => void,
         ) => {
             return async (e?: React.FormEvent) => {
                 if (e && typeof (e as any).preventDefault === 'function')
                     (e as any).preventDefault();
                 const result = await runValidate(values);
                 if (result.valid) {
-                    onValid((result.validated || {}) as Record<keyof T, any>);
+                    onValid(result.validated);
                 } else if (onInvalid) {
-                    onInvalid((result.errors || {}) as Record<keyof T, string>);
+                    onInvalid(result.errors);
                 }
             };
         },

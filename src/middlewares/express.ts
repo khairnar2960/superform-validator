@@ -1,11 +1,14 @@
 import type { NextFunction, Request, Response } from 'express';
 import { validate } from '../core/validator-engine.js';
 import { parseSchema, type RawSchema } from '../core/schema-parser.js';
+import type { InferSchema } from '../core/type-inference.js';
 import { collectErrors } from '../utils/helpers.js';
 
-export interface ValidResponse {
+export type { InferSchema, RawSchema };
+
+export interface ValidResponse<T extends RawSchema = RawSchema> {
     valid: true;
-    validated: Record<string, any>;
+    validated: InferSchema<T>;
 }
 
 export interface InvalidError {
@@ -17,6 +20,26 @@ export interface InvalidError {
 export interface InvalidResponse {
     valid: false;
     errors: Record<string, InvalidError>;
+}
+
+export type ValidationResult<T extends RawSchema = RawSchema> = ValidResponse<T> | InvalidResponse;
+
+export interface ValidatedSchemas {
+    body?: RawSchema;
+    params?: RawSchema;
+    query?: RawSchema;
+}
+
+export interface ValidatedRequest<
+    TSchemas extends ValidatedSchemas = Record<string, never>,
+    P = Record<string, string>,
+    ResBody = unknown,
+    ReqBody = unknown,
+    ReqQuery = Record<string, unknown>,
+> extends Request<P, ResBody, ReqBody, ReqQuery> {
+    validated: {
+        [K in keyof TSchemas]: TSchemas[K] extends RawSchema ? InferSchema<TSchemas[K]> : never;
+    };
 }
 
 export interface ResponseOptions {
@@ -49,13 +72,13 @@ declare module 'express-serve-static-core' {
             params?: Record<string, any>;
             query?: Record<string, any>;
         };
-        validate: (
-            schema: RawSchema,
+        validate: <T extends RawSchema>(
+            schema: T,
             data: Record<string, any>,
-        ) => Promise<ValidResponse | InvalidResponse>;
-        validateBody: (schema: RawSchema) => Promise<ValidResponse | InvalidResponse>;
-        validateParams: (schema: RawSchema) => Promise<ValidResponse | InvalidResponse>;
-        validateQuery: (schema: RawSchema) => Promise<ValidResponse | InvalidResponse>;
+        ) => Promise<ValidationResult<T>>;
+        validateBody: <T extends RawSchema>(schema: T) => Promise<ValidationResult<T>>;
+        validateParams: <T extends RawSchema>(schema: T) => Promise<ValidationResult<T>>;
+        validateQuery: <T extends RawSchema>(schema: T) => Promise<ValidationResult<T>>;
     }
 }
 
@@ -80,10 +103,10 @@ const parseGrouped = (
     return data;
 };
 
-const validationHandler = async (
-    schema: RawSchema,
+const validationHandler = async <T extends RawSchema>(
+    schema: T,
     data: Record<string, any> = {},
-): Promise<ValidResponse | InvalidResponse> => {
+): Promise<ValidationResult<T>> => {
     const validated = await validate(parseSchema(schema), data || {});
 
     const errors = collectErrors(validated);
@@ -99,16 +122,19 @@ const validationHandler = async (
         valid: true,
         validated: Object.fromEntries(
             Object.entries(validated).map(([field, { processedValue }]) => [field, processedValue]),
-        ),
-    } as ValidResponse;
+        ) as InferSchema<T>,
+    };
 };
 
 export const plugin = (req: Request, res: Response, next: NextFunction) => {
-    req.validate = async (schema: RawSchema, data: Record<string, any>) =>
+    req.validate = async <T extends RawSchema>(schema: T, data: Record<string, any>) =>
         await validationHandler(schema, data);
-    req.validateBody = async (schema: RawSchema) => await validationHandler(schema, req.body);
-    req.validateParams = async (schema: RawSchema) => await validationHandler(schema, req.params);
-    req.validateQuery = async (schema: RawSchema) => await validationHandler(schema, req.query);
+    req.validateBody = async <T extends RawSchema>(schema: T) =>
+        await validationHandler(schema, req.body);
+    req.validateParams = async <T extends RawSchema>(schema: T) =>
+        await validationHandler(schema, req.params);
+    req.validateQuery = async <T extends RawSchema>(schema: T) =>
+        await validationHandler(schema, req.query);
     next();
 };
 
@@ -130,7 +156,10 @@ const buildErrorResponse = (
     return res.status(options?.response?.statusCode || 400).json(response);
 };
 
-export const validateBody = (schema: RawSchema, options: Partial<ValidateOptions> = {}) => {
+export const validateBody = <T extends RawSchema>(
+    schema: T,
+    options: Partial<ValidateOptions> = {},
+) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
             const validation = await validationHandler(schema, req.body || {});
@@ -148,7 +177,10 @@ export const validateBody = (schema: RawSchema, options: Partial<ValidateOptions
     };
 };
 
-export const validateParams = (schema: RawSchema, options: Partial<ValidateOptions> = {}) => {
+export const validateParams = <T extends RawSchema>(
+    schema: T,
+    options: Partial<ValidateOptions> = {},
+) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
             const validation = await validationHandler(schema, req.params || {});
@@ -166,7 +198,10 @@ export const validateParams = (schema: RawSchema, options: Partial<ValidateOptio
     };
 };
 
-export const validateQuery = (schema: RawSchema, options: Partial<ValidateOptions> = {}) => {
+export const validateQuery = <T extends RawSchema>(
+    schema: T,
+    options: Partial<ValidateOptions> = {},
+) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
             const validation = await validationHandler(schema, req.query || {});
