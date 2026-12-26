@@ -31,4 +31,16 @@ describe('Schema Parser', () => {
     it('throws for invalid custom rule object', () => {
         expect(() => parseSchema({ f: { custom: { foo: 'bar' } as any } })).toThrow();
     });
+
+    it('stops recursion at MAX_VALIDATION_DEPTH to prevent stack overflow', async () => {
+        const { validate } = await import('../src/core/validator-engine');
+        let schema: any = { leaf: 'require' };
+        let data: any = { leaf: 'ok' };
+        for (let i = 0; i < 36; i++) {
+            schema = { child: { require: true, schema } };
+            data = { child: data };
+        }
+        const res = await validate(parseSchema(schema), data);
+        expect(res.child.valid).toBe(false);
+    });
 });

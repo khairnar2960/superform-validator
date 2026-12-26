@@ -105,4 +105,18 @@ describe('Fluent v schema builder & Standard Schema', () => {
         const stdErr = await std.validate({ id: 'bad' });
         expect(stdErr.issues?.length).toBeGreaterThan(0);
     });
+
+    it('guards against deeply nested stack-overflow DoS', () => {
+        let schema: any = v.object({ leaf: v.string() });
+        let data: any = { leaf: 'ok' };
+        for (let i = 0; i < 70; i++) {
+            schema = v.object({ child: schema });
+            data = { child: data };
+        }
+        const res = schema.safeParse(data);
+        expect(res.success).toBe(false);
+        if (!res.success) {
+            expect(res.issues.some((i) => i.code === 'max_depth')).toBe(true);
+        }
+    });
 });
