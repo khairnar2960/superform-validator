@@ -371,7 +371,7 @@ export class StringRule extends BaseRule {
             aliases: ['ip'],
             validators: [
                 {
-                    pattern: /^(\d{1,3}\.){3}\d{1,3}$|^([a-f0-9:]+:+)+[a-f0-9]+$/,
+                    pattern: /^(\d{1,3}\.){3}\d{1,3}$|^[a-f0-9:]+:[a-f0-9]+$/,
                     message: '@{field} must be a valid IP address'
                 }
             ],
@@ -395,7 +395,7 @@ export class StringRule extends BaseRule {
             aliases: ['ipv6'],
             validators: [
                 {
-                    pattern: /^([a-f0-9:]+:+)+[a-f0-9]+$/,
+                    pattern: /^[a-f0-9:]+:[a-f0-9]+$/,
                     message: '@{field} must be a valid IPv6 address'
                 }
             ],

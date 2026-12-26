@@ -65,4 +65,18 @@ describe('StringRule', async () => {
         expect((await rule.validate('mobile', '9123456789', undefined, {} as any)).valid).toBe(true);
         expect((await rule.validate('mobile', '12345', undefined, {} as any)).valid).toBe(false);
     });
+
+    it('ip and ipv6 validate addresses without ReDoS backtracking', async () => {
+        const rule = new StringRule();
+        expect((await rule.validate('ip', '192.168.1.1', undefined, {} as any)).valid).toBe(true);
+        expect((await rule.validate('ip', '2001:db8::1', undefined, {} as any)).valid).toBe(true);
+        expect((await rule.validate('ipv6', '2001:db8::1', undefined, {} as any)).valid).toBe(true);
+
+        for (const badInput of ['a:'.repeat(40) + '!', 'a::'.repeat(20) + '!']) {
+            const start = performance.now();
+            expect((await rule.validate('ip', badInput, undefined, {} as any)).valid).toBe(false);
+            expect((await rule.validate('ipv6', badInput, undefined, {} as any)).valid).toBe(false);
+            expect(performance.now() - start).toBeLessThan(100);
+        }
+    });
 });
