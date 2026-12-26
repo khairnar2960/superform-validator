@@ -1,4 +1,16 @@
 
+## [2.1.3](https://github.com/khairnar2960/superform-validator/compare/v2.1.2...v2.1.3) (2026-12-26)
+
+### Features
+
+* **middlewares:** add typed ValidatedRequest and React schema inference ([8fc6dca](https://github.com/khairnar2960/superform-validator/commit/8fc6dcad9c4c3219c7f96f2820bdfc04a14a6a2c))
+* **types:** add InferSchema utility and export schema types ([ad33cf6](https://github.com/khairnar2960/superform-validator/commit/ad33cf66049819def8d67007331d8493932d7108))
+
+### Bug Fixes
+
+* **express:** forward middleware errors to next and merge req.validated ([d281e0c](https://github.com/khairnar2960/superform-validator/commit/d281e0ce57239427da3751840d8ad21125612dc1))
+* **security:** prevent DOM XSS, selector injection, and prototype pollution ([83a1681](https://github.com/khairnar2960/superform-validator/commit/83a1681d451562836b3255f96517da334e2d3b4a))
+
 ## [2.1.2](https://github.com/khairnar2960/superform-validator/compare/v2.1.1...v2.1.2) (2026-12-26)
 
 ### Bug Fixes
