@@ -113,43 +113,55 @@ const buildErrorResponse = (errors: Record<string, InvalidError>, res: Response,
 
 export const validateBody = (schema: RawSchema, options: Partial<ValidateOptions> = {}) => {
 	return async (req: Request, res: Response, next: NextFunction) => {
-		const validation = await validationHandler(schema, req.body || {});
+		try {
+			const validation = await validationHandler(schema, req.body || {});
 
-		if (!validation.valid) {
-			buildErrorResponse(validation.errors, res, options, 'Body validation failed');
-			return;
+			if (!validation.valid) {
+				buildErrorResponse(validation.errors, res, options, 'Body validation failed');
+				return;
+			}
+
+			req.validated = { ...req.validated, body: validation.validated };
+			next();
+		} catch (err) {
+			next(err);
 		}
-
-		req.validated = { body: validation.validated };
-		next();
 	}
 }
 
 export const validateParams = (schema: RawSchema, options: Partial<ValidateOptions> = {}) => {
 	return async (req: Request, res: Response, next: NextFunction) => {
-		const validation = await validationHandler(schema, req.params || {});
+		try {
+			const validation = await validationHandler(schema, req.params || {});
 
-		if (!validation.valid) {
-			buildErrorResponse(validation.errors, res, options, 'Parameters validation failed');
-			return;
+			if (!validation.valid) {
+				buildErrorResponse(validation.errors, res, options, 'Parameters validation failed');
+				return;
+			}
+
+			req.validated = { ...req.validated, params: validation.validated };
+			next();
+		} catch (err) {
+			next(err);
 		}
-
-		req.validated = { params: validation.validated };
-		next();
 	}
 }
 
 export const validateQuery = (schema: RawSchema, options: Partial<ValidateOptions> = {}) => {
 	return async (req: Request, res: Response, next: NextFunction) => {
-		const validation = await validationHandler(schema, req.query || {});
+		try {
+			const validation = await validationHandler(schema, req.query || {});
 
-		if (!validation.valid) {
-			buildErrorResponse(validation.errors, res, options, 'Query validation failed');
-			return;
+			if (!validation.valid) {
+				buildErrorResponse(validation.errors, res, options, 'Query validation failed');
+				return;
+			}
+
+			req.validated = { ...req.validated, query: validation.validated };
+			next();
+		} catch (err) {
+			next(err);
 		}
-
-		req.validated = { query: validation.validated };
-		next();
 	}
 }
 
