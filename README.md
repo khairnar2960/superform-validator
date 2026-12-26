@@ -2,9 +2,12 @@
 
 A powerful, flexible, and universal JavaScript form validation library that supports **Native HTML Forms**, **Express.js API validation** and **React form validation**.
 
+[![Run Tests](https://github.com/khairnar2960/superform-validator/actions/workflows/test-runner.yaml/badge.svg)](https://github.com/khairnar2960/superform-validator/actions/workflows/test-runner.yaml)
 ![npm](https://img.shields.io/npm/v/superform-validator)
-![npm bundle size (version)](https://img.shields.io/bundlephobia/min/superform-validator)
-![GitHub release (by tag)](https://img.shields.io/github/downloads/khairnar2960/superform-validator/stable/total)
+![npm unpacked size](https://img.shields.io/npm/unpacked-size/superform-validator)
+![npm](https://img.shields.io/npm/l/superform-validator)
+![node-current](https://img.shields.io/node/v/superform-validator)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/khairnar2960/superform-validator/total)
 ![jsDelivr hits (npm)](https://img.shields.io/jsdelivr/npm/hy/superform-validator)
 ![npm](https://img.shields.io/npm/dy/superform-validator)
 ![GitHub issues](https://img.shields.io/github/issues-raw/khairnar2960/superform-validator)
