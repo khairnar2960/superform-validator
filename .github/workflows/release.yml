@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -27,16 +29,19 @@ jobs:
       - name: Get last tag (previous version)
         id: last-tag
         run: |
-          # Find the last tag (previous version) and set it as an output
-          last_tag=$(git describe --tags --abbrev=0)
+          # Find the previous tag before the current tag and set it as an output
+          last_tag=$(git describe --tags --abbrev=0 "${{ github.ref_name }}^" 2>/dev/null || echo "")
           echo "Last tag: $last_tag"
           echo "last_tag=$last_tag" >> $GITHUB_OUTPUT
 
       - name: Generate changelog for the range (last tag to current tag)
         id: changelog
         run: |
-          # Generate the changelog for the range from the last tag to the current tag
-          changelog=$(npx conventional-changelog -p conventionalcommits -i -r2 --commit-path . --from ${{ steps.last-tag.outputs.last_tag }} --to ${{ github.ref_name }})
+          if [ -n "${{ steps.last-tag.outputs.last_tag }}" ]; then
+            changelog=$(npx conventional-changelog -p conventionalcommits -r 1 --commit-path . --from "${{ steps.last-tag.outputs.last_tag }}" --to "${{ github.ref_name }}")
+          else
+            changelog=$(npx conventional-changelog -p conventionalcommits -r 1 --commit-path .)
+          fi
           echo "$changelog" > changelog.txt
           cat changelog.txt
 
@@ -53,6 +58,7 @@ jobs:
         with:
           files: superform-validator-${{ github.ref_name }}.zip
           body_path: changelog.txt
+          generate_release_notes: true
           # body: |
           #   # Release Notes
           #   ${{ steps.changelog.outputs.changelog }}
