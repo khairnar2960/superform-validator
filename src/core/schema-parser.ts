@@ -37,7 +37,8 @@ function buildRegex(input: string): RegExp {
 export function parseSchema(rawSchema: RawSchema): ParsedSchema {
     const parsedSchema: ParsedSchema = {};
 
-    for (const field in rawSchema) {
+    for (const field of Object.keys(rawSchema)) {
+        if (field === '__proto__' || field === 'constructor' || field === 'prototype') continue;
         const fieldRules: FieldRule[] = [];
         const schemaDef = rawSchema[field];
 
@@ -57,8 +58,8 @@ export function parseSchema(rawSchema: RawSchema): ParsedSchema {
             });
         } else if (typeof schemaDef === 'object') {
             const { messages = {}, ...rules } = schemaDef as SchemaField;
-            for (const ruleName in rules) {
-                if (ruleName === 'messages') continue;
+            for (const ruleName of Object.keys(rules)) {
+                if (ruleName === 'messages' || ruleName === '__proto__' || ruleName === 'constructor' || ruleName === 'prototype') continue;
 
                 const param = rules[ruleName as (RuleName | 'custom')];
 

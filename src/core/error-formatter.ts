@@ -43,7 +43,18 @@ export class ErrorFormatter {
 
     private static resolvePath(path: string, obj: any): any {
         const keys = path.replace(/\[(\w+)\]/g, '.$1').split('.');
-        return keys.reduce((acc, key) => acc?.[key], obj);
+        return keys.reduce((acc, key) => {
+            if (
+                acc == null ||
+                key === '__proto__' ||
+                key === 'constructor' ||
+                key === 'prototype' ||
+                !Object.prototype.hasOwnProperty.call(acc, key)
+            ) {
+                return undefined;
+            }
+            return acc[key];
+        }, obj);
     }
 
     private static applyModifier(value: string, modifier: string): string {

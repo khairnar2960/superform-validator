@@ -50,12 +50,17 @@ const getAt = (obj: any, path: string) => {
     return cur;
 };
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 const setAt = (obj: any, path: string, value: any) => {
     const parts = path.split('.');
+    if (parts.some(p => UNSAFE_KEYS.has(p))) return;
     const last = parts.pop() as string;
     let cur = obj;
     for (const p of parts) {
-        if (cur[p] == null || typeof cur[p] !== 'object') cur[p] = {};
+        if (cur[p] == null || typeof cur[p] !== 'object' || !Object.prototype.hasOwnProperty.call(cur, p)) {
+            cur[p] = {};
+        }
         cur = cur[p];
     }
     cur[last] = value;
@@ -63,11 +68,12 @@ const setAt = (obj: any, path: string, value: any) => {
 
 const unsetAt = (obj: any, path: string) => {
     const parts = path.split('.');
+    if (parts.some(p => UNSAFE_KEYS.has(p))) return;
     const last = parts.pop() as string;
     let cur = obj;
     const stack = [] as any[];
     for (const p of parts) {
-        if (cur == null) return;
+        if (cur == null || !Object.prototype.hasOwnProperty.call(cur, p)) return;
         stack.push({ parent: cur, key: p });
         cur = cur[p];
     }

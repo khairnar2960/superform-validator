@@ -196,9 +196,12 @@ export async function validateField(value: any, fieldRules: [string, FieldRule[]
 export async function validate(schema: ParsedSchema, fieldValues: Record<string, any> = {}): Promise<Record<string, ValidationResponse>> {
     const validations: Record<string, ValidationResponse> = {};
 
-    for (const field in schema) {
+    for (const field of Object.keys(schema)) {
+        if (field === '__proto__' || field === 'constructor' || field === 'prototype') continue;
         const fieldRules: FieldRule[] = schema[field];
-        const value = (fieldValues[field] as any|undefined);
+        const value = Object.prototype.hasOwnProperty.call(fieldValues, field)
+            ? (fieldValues[field] as any | undefined)
+            : undefined;
         const fieldValidation: ValidationResponse = await validateField(value, [field, fieldRules], fieldValues);
         validations[field] = fieldValidation;
     }

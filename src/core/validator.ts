@@ -22,6 +22,13 @@ export interface TransformedFileList {
     extension: string,
 }
 
+const escapeSelector = (value: string): string => {
+    if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+        return CSS.escape(value);
+    }
+    return value.replace(/([!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~])/g, '\\$1');
+};
+
 const transformFiles = (files: FileList): TransformedFileList[] => {
     return Array.from(files).map((file: File) => {
         const { name, size, type } = file;
@@ -109,7 +116,7 @@ class Validator {
 
     enableLiveValidation(events: AllowedEvents[] = ['blur', 'change']): this {
         for (let field in this.fields) {
-            const elements = this.form.querySelectorAll(`[name="${field}"]`);
+            const elements = this.form.querySelectorAll(`[name="${escapeSelector(field)}"]`);
             events.forEach(event => {
                 elements.forEach(el => {
                     el.addEventListener(event, () => {
@@ -135,7 +142,7 @@ class Validator {
 
     async validateField(fieldName: string, fieldValues: Record<string, any> = {}): Promise<ValidationResponse> {
         const formData = this.collectFieldValues();
-        const el = this.form.querySelector(`[name="${fieldName}"]`) as InputElement;
+        const el = this.form.querySelector(`[name="${escapeSelector(fieldName)}"]`) as InputElement;
         const rules = this.fields[fieldName] || [];
         if (!el || !rules.length) return { valid: true };
 
@@ -171,7 +178,7 @@ class Validator {
     scrollToFirstError() {
         if (Object.keys(this.errors).length > 0) {
             const firstField = Object.keys(this.errors)[0];
-            const el = this.form.querySelector(`[name="${firstField}"]`) as InputElement;
+            const el = this.form.querySelector(`[name="${escapeSelector(firstField)}"]`) as InputElement;
             if (el) {
                 el.focus();
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -183,18 +190,18 @@ class Validator {
         const errorClass = this.errorClass;
         const errorElement = this.errorElement;
         for (const field in this.fields) {
-            const fieldElement = this.form.querySelector(`[name="${field}"]`) as InputElement;
+            const fieldElement = this.form.querySelector(`[name="${escapeSelector(field)}"]`) as InputElement;
             let parentNode = fieldElement?.parentNode as Element | null;
             const isGroup = parentNode ? parentNode.classList.contains('input-group') : false;
             parentNode = parentNode || this.form;
 
             const id = this.generateId(field);
-            const errorId = '#' + id;
+            const errorId = '#' + escapeSelector(id);
             const errorMessage = this.errors[field] || null;
             let element = this.form.querySelector(errorId);
 
             if (!errorMessage) {
-                element ? element.classList.contains(errorClass) ? element.remove() : (element.innerHTML = '') : null;
+                element ? element.classList.contains(errorClass) ? element.remove() : (element.textContent = '') : null;
             } else {
                 if (!element) {
                     element = document.createElement(errorElement);
@@ -207,7 +214,7 @@ class Validator {
                         parentNode.appendChild(element);
                     }
                 }
-                element.innerHTML = errorMessage;
+                element.textContent = errorMessage;
             }
         }
     }
