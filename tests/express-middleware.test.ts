@@ -1,5 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import expressValidator, { plugin, validateBody, validateParams, validateQuery } from '../src/middlewares/express';
+import expressValidator, {
+    plugin,
+    validateBody,
+    validateParams,
+    validateQuery,
+} from '../src/middlewares/express';
 
 function createMockRes() {
     const res: any = {
@@ -72,7 +77,7 @@ describe('Express middleware', () => {
             {
                 response: { status: 'fail', statusCode: 422, message: 'Bad query' },
                 errors: { verbose: true, wrap: true },
-            }
+            },
         )(req, res1, vi.fn());
 
         expect(res1.statusCode).toBe(422);
@@ -81,7 +86,11 @@ describe('Express middleware', () => {
         expect(Array.isArray(res1.body.errors)).toBe(true);
 
         const res2 = createMockRes();
-        await validateBody({ name: 'require' }, { errors: { emit: false } })({ body: {} } as any, res2, vi.fn());
+        await validateBody({ name: 'require' }, { errors: { emit: false } })(
+            { body: {} } as any,
+            res2,
+            vi.fn(),
+        );
         expect(res2.body.errors).toBeUndefined();
     });
 
@@ -109,9 +118,21 @@ describe('Express middleware', () => {
         expect(next).toHaveBeenCalledTimes(1);
         expect(expressValidator.plugin).toBe(plugin);
 
-        expect(await req.validate({ a: 'require' }, { a: '1' })).toEqual({ valid: true, validated: { a: '1' } });
-        expect(await req.validateBody({ name: 'require' })).toEqual({ valid: true, validated: { name: 'Alice' } });
-        expect(await req.validateParams({ id: 'require|integer' })).toEqual({ valid: true, validated: { id: '7' } });
-        expect(await req.validateQuery({ search: 'require' })).toEqual({ valid: true, validated: { search: 'ok' } });
+        expect(await req.validate({ a: 'require' }, { a: '1' })).toEqual({
+            valid: true,
+            validated: { a: '1' },
+        });
+        expect(await req.validateBody({ name: 'require' })).toEqual({
+            valid: true,
+            validated: { name: 'Alice' },
+        });
+        expect(await req.validateParams({ id: 'require|integer' })).toEqual({
+            valid: true,
+            validated: { id: '7' },
+        });
+        expect(await req.validateQuery({ search: 'require' })).toEqual({
+            valid: true,
+            validated: { search: 'ok' },
+        });
     });
 });

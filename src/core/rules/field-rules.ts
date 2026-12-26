@@ -1,5 +1,5 @@
-import { BaseRule, type Field } from "./base-rule.js";
-import { isEmpty, isUndefined } from "./core-rules.js";
+import { BaseRule, type Field } from './base-rule.js';
+import { isEmpty, isUndefined } from './core-rules.js';
 
 export class FieldRule extends BaseRule {
     constructor() {
@@ -12,8 +12,8 @@ export class FieldRule extends BaseRule {
                 {
                     callback: (value: any) => !isUndefined(value),
                     message: '@{field} is required',
-                }
-            ]
+                },
+            ],
         });
         this.registerFunction({
             name: 'requireIf',
@@ -26,8 +26,8 @@ export class FieldRule extends BaseRule {
                         const target = fields[param.field] || null;
                         return !(target && target.value === param.value && isUndefined(value));
                     },
-                    message: '@{field} is required because @{param.field} is @{param.value}'
-                }
+                    message: '@{field} is required because @{param.field} is @{param.value}',
+                },
             ],
         });
         this.registerFunction({
@@ -38,8 +38,8 @@ export class FieldRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => !isEmpty(value),
-                    message: '@{field} should not be empty'
-                }
+                    message: '@{field} should not be empty',
+                },
             ],
         });
         this.registerFunction({
@@ -50,8 +50,8 @@ export class FieldRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => null !== value,
-                    message: '@{field} should not be null'
-                }
+                    message: '@{field} should not be null',
+                },
             ],
         });
         this.registerFunction({
@@ -62,8 +62,8 @@ export class FieldRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => null === value || !isUndefined(value),
-                    message: '@{field} is required or should be null'
-                }
+                    message: '@{field} is required or should be null',
+                },
             ],
         });
         this.registerFunction({
@@ -77,8 +77,8 @@ export class FieldRule extends BaseRule {
                         const target = fields[param.field] || null;
                         return !(target && target.value !== param.value && isUndefined(value));
                     },
-                    message: '@{field} is required unless @{param.field} is @{param.value}'
-                }
+                    message: '@{field} is required unless @{param.field} is @{param.value}',
+                },
             ],
         });
         this.registerFunction({
@@ -89,13 +89,15 @@ export class FieldRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param: string[], fields: Record<string, Field>) => {
-                        return !(param.some(field => {
-                            const target = fields[field] || null;
-                            return target && target.value
-                        }) && isUndefined(value));
+                        return !(
+                            param.some((field) => {
+                                const target = fields[field] || null;
+                                return target && target.value;
+                            }) && isUndefined(value)
+                        );
                     },
-                    message: '@{field} is required when @{param} is present'
-                }
+                    message: '@{field} is required when @{param} is present',
+                },
             ],
         });
         this.registerFunction({
@@ -106,13 +108,15 @@ export class FieldRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param: string[], fields: Record<string, Field>) => {
-                        return !(param.every(field => {
-                            const target = fields[field] || null;
-                            return !target || !target.value
-                        }) && isUndefined(value));
+                        return !(
+                            param.every((field) => {
+                                const target = fields[field] || null;
+                                return !target || !target.value;
+                            }) && isUndefined(value)
+                        );
                     },
-                    message: '@{field} is required when @{param} is absent'
-                }
+                    message: '@{field} is required when @{param} is absent',
+                },
             ],
         });
         this.registerFunction({
@@ -122,13 +126,15 @@ export class FieldRule extends BaseRule {
             aliases: ['match'],
             validators: [
                 {
-                    callback: (value, param, fields: Record<string, Field>) => !isUndefined(fields[param]),
-                    message: 'Matching field @{param} not found'
+                    callback: (value, param, fields: Record<string, Field>) =>
+                        !isUndefined(fields[param]),
+                    message: 'Matching field @{param} not found',
                 },
                 {
-                    callback: (value, param, fields: Record<string, Field>) => fields[param].value === value,
-                    message: '@{field} not matched with @{param}'
-                }
+                    callback: (value, param, fields: Record<string, Field>) =>
+                        fields[param].value === value,
+                    message: '@{field} not matched with @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -140,13 +146,13 @@ export class FieldRule extends BaseRule {
                 {
                     callback: (_value, param: string[], fields: Record<string, Field>) => {
                         // Passes when at least one of the referenced fields has a non-empty value
-                        return param.some(field => {
+                        return param.some((field) => {
                             const target = fields[field] || null;
                             return target && !isUndefined(target.value);
                         });
                     },
-                    message: 'At least one of @{param} is required'
-                }
+                    message: 'At least one of @{param} is required',
+                },
             ],
         });
         this.registerFunction({
@@ -164,8 +170,8 @@ export class FieldRule extends BaseRule {
                         }, 0);
                         return count === 1;
                     },
-                    message: 'Exactly one of @{param} must be present'
-                }
+                    message: 'Exactly one of @{param} must be present',
+                },
             ],
         });
         this.registerFunction({
@@ -177,16 +183,16 @@ export class FieldRule extends BaseRule {
                 {
                     callback: (_value, param: string[], fields: Record<string, Field>) => {
                         // Passes when either all referenced fields are present (non-empty) or all are absent/empty
-                        const statuses = param.map(field => {
+                        const statuses = param.map((field) => {
                             const target = fields[field] || null;
                             return Boolean(target && !isUndefined(target.value));
                         });
                         const any = statuses.some(Boolean);
                         const all = statuses.every(Boolean);
-                        return !(any && !all) ; // fail only when some present and some absent
+                        return !(any && !all); // fail only when some present and some absent
                     },
-                    message: 'Either all of @{param} must be present or none'
-                }
+                    message: 'Either all of @{param} must be present or none',
+                },
             ],
         });
     }

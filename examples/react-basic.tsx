@@ -1,28 +1,35 @@
 import { useForm } from 'superform-validator/react';
 
 const schema = {
-  email: 'required|email',
-  age: 'integer|minInt(1)',
+    email: 'required|email',
+    age: 'integer|minInt(1)',
 };
 
 export default function BasicForm() {
-  const { register, handleSubmit, errors } = useForm(schema, { initialValues: { email: '', age: '' } });
+    const { register, handleSubmit, errors } = useForm(schema, {
+        initialValues: { email: '', age: '' },
+    });
 
-  return (
-    <form onSubmit={handleSubmit((data) => console.log('valid', data), (errs) => console.log('invalid', errs))}>
-      <label>
-        Email
-        <input {...register('email')} />
-      </label>
-      {errors.email && <div className="error">{errors.email}</div>}
+    return (
+        <form
+            onSubmit={handleSubmit(
+                (data) => console.log('valid', data),
+                (errs) => console.log('invalid', errs),
+            )}
+        >
+            <label>
+                Email
+                <input {...register('email')} />
+            </label>
+            {errors.email && <div className="error">{errors.email}</div>}
 
-      <label>
-        Age
-        <input {...register('age')} />
-      </label>
-      {errors.age && <div className="error">{errors.age}</div>}
+            <label>
+                Age
+                <input {...register('age')} />
+            </label>
+            {errors.age && <div className="error">{errors.age}</div>}
 
-      <button type="submit">Submit</button>
-    </form>
-  );
+            <button type="submit">Submit</button>
+        </form>
+    );
 }

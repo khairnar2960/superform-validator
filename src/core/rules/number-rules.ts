@@ -1,4 +1,4 @@
-import { BaseRule } from "./base-rule.js";
+import { BaseRule } from './base-rule.js';
 
 export class NumberRule extends BaseRule {
     constructor() {
@@ -10,11 +10,10 @@ export class NumberRule extends BaseRule {
             validators: [
                 {
                     callback: (value) =>
-                        typeof value !== 'boolean' &&
-                        Number.isFinite(Number(value)),
+                        typeof value !== 'boolean' && Number.isFinite(Number(value)),
                     message: '@{field} must be a valid number',
-                }
-            ]
+                },
+            ],
         });
 
         this.registerFunction({
@@ -25,9 +24,9 @@ export class NumberRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => Number(value) >= 0,
-                    message: '@{field} must be a positive number'
-                }
-            ]
+                    message: '@{field} must be a positive number',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -38,9 +37,9 @@ export class NumberRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => Number(value) < 0,
-                    message: '@{field} must be a negative number'
-                }
-            ]
+                    message: '@{field} must be a negative number',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -51,9 +50,9 @@ export class NumberRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => Number(value) >= param,
-                    message: '@{field} must be at least @{param}'
-                }
-            ]
+                    message: '@{field} must be at least @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -64,9 +63,9 @@ export class NumberRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => Number(value) <= param,
-                    message: '@{field} must be at most @{param}'
-                }
-            ]
+                    message: '@{field} must be at most @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -77,11 +76,10 @@ export class NumberRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) =>
-                        Number(value) >= param.min &&
-                        Number(value) <= param.max,
-                    message: '@{field} must be between @{param.min} and @{param.max}'
-                }
-            ]
+                        Number(value) >= param.min && Number(value) <= param.max,
+                    message: '@{field} must be between @{param.min} and @{param.max}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -92,9 +90,9 @@ export class NumberRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => Number(value) % param === 0,
-                    message: '@{field} must be multiple of @{param}'
-                }
-            ]
+                    message: '@{field} must be multiple of @{param}',
+                },
+            ],
         });
     }
 }

@@ -1,10 +1,18 @@
-"use strict";
+'use strict';
 
-import { toCamelCase, toCapitalize, toKebabCase, toPascalCase, toSentenceCase, toSnakeCase, toTitleCase, ucFirst } from "../../utils/case.js";
-import { Processor } from "./processor.js";
+import {
+    toCamelCase,
+    toCapitalize,
+    toKebabCase,
+    toPascalCase,
+    toSentenceCase,
+    toSnakeCase,
+    toTitleCase,
+    ucFirst,
+} from '../../utils/case.js';
+import { Processor } from './processor.js';
 
 export class CaseConverter extends Processor {
-
     constructor(isPreprocessor: boolean = false) {
         super('case', isPreprocessor);
 

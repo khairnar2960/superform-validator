@@ -9,18 +9,18 @@ app.use(express.urlencoded({ extended: false }));
 app.post('/submit', async (req, res) => {
     const validation = await req.validateBody({
         mobile: 'require|integer|mobile|cast::integer',
-        email: 'require|email|maxLength(128)|cast::lower|trim'
+        email: 'require|email|maxLength(128)|cast::lower|trim',
     });
 
     if (validation.valid) {
         res.json({
             message: 'Validation Passed',
-            data: validation.validated
+            data: validation.validated,
         });
     } else {
         res.status(400).json({
             message: 'Validation Failed',
-            errors: validation.errors
+            errors: validation.errors,
         });
     }
 });

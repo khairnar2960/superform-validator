@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { pad2, ExtractedDate, ExtractedTime, ExtractedDateTime, extractDate, extractTime, extractDateTime } from '../../src/utils/date-time';
+import {
+    pad2,
+    ExtractedDate,
+    ExtractedTime,
+    ExtractedDateTime,
+    extractDate,
+    extractTime,
+    extractDateTime,
+} from '../../src/utils/date-time';
 
 describe('date-time utils', () => {
     it('pad2 pads single digit numbers', () => {

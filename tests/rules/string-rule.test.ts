@@ -26,7 +26,9 @@ describe('StringRule', async () => {
 
         expect((await rule.validate('alphaspace', 'a b', undefined, {} as any)).valid).toBe(true);
         expect((await rule.validate('alphanum', 'a1', undefined, {} as any)).valid).toBe(true);
-        expect((await rule.validate('alphanumspace', 'a 1', undefined, {} as any)).valid).toBe(true);
+        expect((await rule.validate('alphanumspace', 'a 1', undefined, {} as any)).valid).toBe(
+            true,
+        );
     });
 
     it('in and notIn list validators', async () => {
@@ -60,9 +62,13 @@ describe('StringRule', async () => {
     it('email and mobile basic patterns', async () => {
         const rule = new StringRule();
         expect((await rule.validate('email', 'a@b.com', undefined, {} as any)).valid).toBe(true);
-        expect((await rule.validate('email', 'not-an-email', undefined, {} as any)).valid).toBe(false);
+        expect((await rule.validate('email', 'not-an-email', undefined, {} as any)).valid).toBe(
+            false,
+        );
 
-        expect((await rule.validate('mobile', '9123456789', undefined, {} as any)).valid).toBe(true);
+        expect((await rule.validate('mobile', '9123456789', undefined, {} as any)).valid).toBe(
+            true,
+        );
         expect((await rule.validate('mobile', '12345', undefined, {} as any)).valid).toBe(false);
     });
 

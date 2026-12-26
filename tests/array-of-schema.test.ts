@@ -14,8 +14,8 @@ describe('arrayOfSchema', () => {
                         require: true,
                         integer: true,
                     },
-                }
-            }
+                },
+            },
         };
 
         const parsed = parseSchema(raw);
@@ -23,15 +23,15 @@ describe('arrayOfSchema', () => {
         const data = {
             users: [
                 { name: 'Alice', age: 30 },
-                { name: 'Bob', age: 25 }
-            ]
+                { name: 'Bob', age: 25 },
+            ],
         };
 
-        const res1 = await validate(parsed, { users: {}});
+        const res1 = await validate(parsed, { users: {} });
         expect(res1.users.valid).toBe(false);
         expect(res1.users.error).toBe('Users must be an array');
 
-        const res2 = await validate(parsed, { users: [1,2]});
+        const res2 = await validate(parsed, { users: [1, 2] });
         expect(res2.users.valid).toBe(false);
         expect(res2.users.error).toBe('Users must be an array of object');
 
@@ -40,7 +40,9 @@ describe('arrayOfSchema', () => {
         expect(res.users.valid).toBe(true);
         expect(Array.isArray(res.users.processedValue)).toBe(true);
         expect(res.users.processedValue.length).toBe(2);
-        expect(res.users.processedValue[0]).toEqual(expect.objectContaining({ name: 'Alice', age: 30 }));
+        expect(res.users.processedValue[0]).toEqual(
+            expect.objectContaining({ name: 'Alice', age: 30 }),
+        );
     });
 
     it('returns per-index children when an item fails schema validation', async () => {
@@ -49,8 +51,8 @@ describe('arrayOfSchema', () => {
                 arrayOfSchema: {
                     name: 'require',
                     age: 'integer',
-                }
-            }
+                },
+            },
         } as any;
 
         const parsed = parseSchema(raw);
@@ -58,8 +60,8 @@ describe('arrayOfSchema', () => {
         const data = {
             users: [
                 { age: 30 }, // missing name
-                { name: 'Bob', age: 25 }
-            ]
+                { name: 'Bob', age: 25 },
+            ],
         } as any;
 
         const res = await validate(parsed, data);

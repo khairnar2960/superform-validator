@@ -65,13 +65,7 @@ npm install superform-validator
 ### HTML Form
 
 ```js
-const validator = FormValidator.init(
-  "#myForm",
-  schema,
-  onValid,
-  onError,
-  options,
-);
+const validator = FormValidator.init('#myForm', schema, onValid, onError, options);
 validator.enableLiveValidation();
 ```
 
@@ -79,9 +73,9 @@ validator.enableLiveValidation();
 
 ```js
 app.get(
-  "/users",
+  '/users',
   expressValidator.validateQuery({
-    page: "require|integer|gt(0)|cast::integer",
+    page: 'require|integer|gt(0)|cast::integer',
   }),
   (req, res) => {
     res.json(req.validated);
@@ -119,7 +113,7 @@ const msg = ErrorFormatter.format('Welcome @{user.name || "Guest"}', {
 ## 🔄 Live Validation
 
 ```js
-validator.enableLiveValidation(["blur", "change", "input"]);
+validator.enableLiveValidation(['blur', 'change', 'input']);
 ```
 
 Default events: `blur`, `change`.
@@ -131,18 +125,18 @@ Default events: `blur`, `change`.
 ```js
 FormValidator.registerRule(
   {
-    name: "isEven",
-    paramType: "none",
-    argumentType: "integer",
+    name: 'isEven',
+    paramType: 'none',
+    argumentType: 'integer',
     aliases: [],
     validators: [
       {
         callback: (value) => parseInt(value) % 2 === 0,
-        message: "@{field} must be an even number",
+        message: '@{field} must be an even number',
       },
     ],
   },
-  "integer",
+  'integer',
 );
 ```
 

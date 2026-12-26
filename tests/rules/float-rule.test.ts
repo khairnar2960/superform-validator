@@ -27,8 +27,12 @@ describe('FloatRule', async () => {
         expect((await rule.validate('max', '1.5', 2, {} as any)).valid).toBe(true);
         expect((await rule.validate('max', '2.5', 2, {} as any)).valid).toBe(false);
 
-        expect((await rule.validate('between', '3.5', { min: 3, max: 4 }, {} as any)).valid).toBe(true);
-        expect((await rule.validate('between', '5.0', { min: 3, max: 4 }, {} as any)).valid).toBe(false);
+        expect((await rule.validate('between', '3.5', { min: 3, max: 4 }, {} as any)).valid).toBe(
+            true,
+        );
+        expect((await rule.validate('between', '5.0', { min: 3, max: 4 }, {} as any)).valid).toBe(
+            false,
+        );
     });
 
     it('equals, notEquals, gt, gte, lt, lte work as expected', async () => {

@@ -2,31 +2,30 @@ import { describe, it, expect } from 'vitest';
 import { DateRule } from '../../src/core/rules/date-rule';
 import { extractDate } from '../../src/utils/date-time';
 
-function formatDate(date: Date, locale: string = 'en-IN', timeZone: string = 'IST' ) {
+function formatDate(date: Date, locale: string = 'en-IN', timeZone: string = 'IST') {
     const options: Intl.DateTimeFormatOptions = {
-		year: 'numeric',
-		month: '2-digit',
-		day: '2-digit',
-		timeZone,
-	};
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        timeZone,
+    };
 
-	const formatter = new Intl.DateTimeFormat(locale, options);
-	const parts: Intl.DateTimeFormatPart[] = formatter.formatToParts(date);
+    const formatter = new Intl.DateTimeFormat(locale, options);
+    const parts: Intl.DateTimeFormatPart[] = formatter.formatToParts(date);
 
-	if (!parts.length) {
-		throw new Error("Invalid date format");
-	}
+    if (!parts.length) {
+        throw new Error('Invalid date format');
+    }
 
-	// Extract the year, month, and day parts and format them
-	const year = parts.find(part => part.type === 'year')?.value || '0000';
-	const month = parts.find(part => part.type === 'month')?.value || '00';
-	const day = parts.find(part => part.type === 'day')?.value || '00';
+    // Extract the year, month, and day parts and format them
+    const year = parts.find((part) => part.type === 'year')?.value || '0000';
+    const month = parts.find((part) => part.type === 'month')?.value || '00';
+    const day = parts.find((part) => part.type === 'day')?.value || '00';
 
-	return `${year}-${month}-${day}`;
+    return `${year}-${month}-${day}`;
 }
 
 describe('DateRule', () => {
-
     it('validates correct date format and rejects invalid', async () => {
         const rule = new DateRule();
         const ok = await rule.validate('valid', '2025-07-04', undefined, {} as any);
@@ -50,9 +49,14 @@ describe('DateRule', () => {
         expect(beforeRes.valid).toBe(true);
 
         // crossing checks
-        const failAfter = await rule.validate('after', '2025-01-05', extractDate('2025-01-10'), {} as any);
+        const failAfter = await rule.validate(
+            'after',
+            '2025-01-05',
+            extractDate('2025-01-10'),
+            {} as any,
+        );
         expect(failAfter.valid).toBe(false);
-        expect(failAfter.error).toBe("@{field} must be after @{param}");
+        expect(failAfter.error).toBe('@{field} must be after @{param}');
     });
 
     it('equals currently uses > in implementation; this test documents current behavior', async () => {
@@ -94,11 +98,10 @@ describe('DateRule', () => {
         const now = new Date();
         const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
         const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-		
-		
+
         const pastRes = await rule.validate('past', formatDate(yesterday), undefined, {} as any);
         expect(pastRes.valid).toBe(true);
-		
+
         const futureRes = await rule.validate('future', formatDate(tomorrow), undefined, {} as any);
         expect(futureRes.valid).toBe(true);
 
@@ -109,11 +112,20 @@ describe('DateRule', () => {
 
     it('alias resolution works (dateBefore/dateAfter/dateToday etc.)', async () => {
         const rule = new DateRule();
-        const res = await rule.validate('dateBefore', '2025-05-01', extractDate('2025-06-01'), {} as any);
+        const res = await rule.validate(
+            'dateBefore',
+            '2025-05-01',
+            extractDate('2025-06-01'),
+            {} as any,
+        );
         expect(res.valid).toBe(true);
 
-        const res2 = await rule.validate('dateToday', formatDate(new Date(), 'en-IN', 'UTC'), undefined, {} as any);
+        const res2 = await rule.validate(
+            'dateToday',
+            formatDate(new Date(), 'en-IN', 'UTC'),
+            undefined,
+            {} as any,
+        );
         expect(res2.valid).toBe(true);
     });
-
 });

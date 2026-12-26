@@ -38,7 +38,19 @@ describe('TimeRule', async () => {
 
     it('alias resolution works (timeBefore/timeAfter/timeBetween)', async () => {
         const rule = new TimeRule();
-        expect((await rule.validate('timeBefore', '09:00:00', extractTime('10:00:00'), {} as any)).valid).toBe(true);
-        expect((await rule.validate('timeBetween', '09:30:00', { min: extractTime('09:00:00'), max: extractTime('10:00:00') }, {} as any)).valid).toBe(true);
+        expect(
+            (await rule.validate('timeBefore', '09:00:00', extractTime('10:00:00'), {} as any))
+                .valid,
+        ).toBe(true);
+        expect(
+            (
+                await rule.validate(
+                    'timeBetween',
+                    '09:30:00',
+                    { min: extractTime('09:00:00'), max: extractTime('10:00:00') },
+                    {} as any,
+                )
+            ).valid,
+        ).toBe(true);
     });
 });

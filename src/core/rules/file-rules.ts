@@ -1,5 +1,5 @@
-import { BaseRule } from "./base-rule.js";
-import { isArray, isEmpty, isObject } from "./core-rules.js";
+import { BaseRule } from './base-rule.js';
+import { isArray, isEmpty, isObject } from './core-rules.js';
 
 export class FileRule extends BaseRule {
     constructor() {
@@ -10,12 +10,20 @@ export class FileRule extends BaseRule {
             aliases: ['file'],
             validators: [
                 {
-                    callback: (value: any) => !isEmpty(value) && isArray(value) && value.every((file: any) => {
-                        return isObject(file) && ['file', 'name', 'size', 'type', 'extension'].every(prop => 'undefined' !== typeof file[prop])
-                    }),
+                    callback: (value: any) =>
+                        !isEmpty(value) &&
+                        isArray(value) &&
+                        value.every((file: any) => {
+                            return (
+                                isObject(file) &&
+                                ['file', 'name', 'size', 'type', 'extension'].every(
+                                    (prop) => 'undefined' !== typeof file[prop],
+                                )
+                            );
+                        }),
                     message: '@{field} must be valid files',
-                }
-            ]
+                },
+            ],
         });
 
         this.registerFunction({
@@ -25,9 +33,9 @@ export class FileRule extends BaseRule {
             aliases: ['minFiles'],
             validators: [
                 {
-                    callback: (value, param) =>  Array.from(value || []).length >= param,
-                    message: '@{field} must have at least @{param} files'
-                }
+                    callback: (value, param) => Array.from(value || []).length >= param,
+                    message: '@{field} must have at least @{param} files',
+                },
             ],
         });
         this.registerFunction({
@@ -37,9 +45,9 @@ export class FileRule extends BaseRule {
             aliases: ['maxFiles'],
             validators: [
                 {
-                    callback: (value, param) =>  Array.from(value || []).length <= param,
-                    message: '@{field} can have maximum @{param} files'
-                }
+                    callback: (value, param) => Array.from(value || []).length <= param,
+                    message: '@{field} can have maximum @{param} files',
+                },
             ],
         });
         this.registerFunction({
@@ -49,9 +57,13 @@ export class FileRule extends BaseRule {
             aliases: ['minFileSize'],
             validators: [
                 {
-                    callback: (value, param) =>  (Array.from(value || []) as Record<string, any>[]).reduce((total, file) => total + (file?.size || 0), 0) >= param.bytes,
-                    message: '@{field} must be larger than @{param.raw}'
-                }
+                    callback: (value, param) =>
+                        (Array.from(value || []) as Record<string, any>[]).reduce(
+                            (total, file) => total + (file?.size || 0),
+                            0,
+                        ) >= param.bytes,
+                    message: '@{field} must be larger than @{param.raw}',
+                },
             ],
         });
         this.registerFunction({
@@ -61,12 +73,16 @@ export class FileRule extends BaseRule {
             aliases: ['maxFileSize'],
             validators: [
                 {
-                    callback: (value, param) =>  (Array.from(value || []) as Record<string, any>[]).reduce((total, file) => total + (file?.size || 0), 0) <= param.bytes,
-                    message: '@{field} must be smaller than @{param.raw}'
-                }
+                    callback: (value, param) =>
+                        (Array.from(value || []) as Record<string, any>[]).reduce(
+                            (total, file) => total + (file?.size || 0),
+                            0,
+                        ) <= param.bytes,
+                    message: '@{field} must be smaller than @{param.raw}',
+                },
             ],
         });
-		this.registerFunction({
+        this.registerFunction({
             name: 'accepts',
             paramType: 'list',
             argumentType: 'string',
@@ -74,12 +90,15 @@ export class FileRule extends BaseRule {
             validators: [
                 {
                     callback: (value: Record<string, any>[], param: string[]) => {
-						return value.every(file => {
-							return param.includes(file?.extension || '') || param.includes(file?.type || '');
-						});
-					},
-                    message: '@{field} only accepts (@{param}) files'
-                }
+                        return value.every((file) => {
+                            return (
+                                param.includes(file?.extension || '') ||
+                                param.includes(file?.type || '')
+                            );
+                        });
+                    },
+                    message: '@{field} only accepts (@{param}) files',
+                },
             ],
         });
         this.registerFunction({
@@ -90,12 +109,15 @@ export class FileRule extends BaseRule {
             validators: [
                 {
                     callback: (value: Record<string, any>[], param: string[]) => {
-						return !value.some(file => {
-							return param.includes(file?.extension || '') || param.includes(file?.type || '');
-						});
-					},
-                    message: '@{field} not accepts (@{param}) files'
-                }
+                        return !value.some((file) => {
+                            return (
+                                param.includes(file?.extension || '') ||
+                                param.includes(file?.type || '')
+                            );
+                        });
+                    },
+                    message: '@{field} not accepts (@{param}) files',
+                },
             ],
         });
         this.registerFunction({
@@ -106,12 +128,12 @@ export class FileRule extends BaseRule {
             validators: [
                 {
                     callback: (value: Record<string, any>[]) => {
-						return value.every(file => {
-							return String(file?.type || '').startsWith('image/');
-						});
-					},
-                    message: '@{field} accepts image files only'
-                }
+                        return value.every((file) => {
+                            return String(file?.type || '').startsWith('image/');
+                        });
+                    },
+                    message: '@{field} accepts image files only',
+                },
             ],
         });
         this.registerFunction({
@@ -122,12 +144,12 @@ export class FileRule extends BaseRule {
             validators: [
                 {
                     callback: (value: Record<string, any>[]) => {
-						return value.every(file => {
-							return String(file?.type || '').startsWith('video/');
-						});
-					},
-                    message: '@{field} accepts video files only'
-                }
+                        return value.every((file) => {
+                            return String(file?.type || '').startsWith('video/');
+                        });
+                    },
+                    message: '@{field} accepts video files only',
+                },
             ],
         });
         this.registerFunction({
@@ -138,12 +160,12 @@ export class FileRule extends BaseRule {
             validators: [
                 {
                     callback: (value: Record<string, any>[]) => {
-						return value.every(file => {
-							return String(file?.type || '').startsWith('audio/');
-						});
-					},
-                    message: '@{field} accepts audio files only'
-                }
+                        return value.every((file) => {
+                            return String(file?.type || '').startsWith('audio/');
+                        });
+                    },
+                    message: '@{field} accepts audio files only',
+                },
             ],
         });
     }

@@ -1,5 +1,5 @@
-import { BaseRule } from "./base-rule.js";
-import { isJson } from "./core-rules.js";
+import { BaseRule } from './base-rule.js';
+import { isJson } from './core-rules.js';
 
 export class StringRule extends BaseRule {
     constructor() {
@@ -12,8 +12,8 @@ export class StringRule extends BaseRule {
                 {
                     callback: (value) => typeof value === 'string',
                     message: '@{field} must be a valid string',
-                }
-            ]
+                },
+            ],
         });
         this.registerFunction({
             name: 'minLength',
@@ -23,8 +23,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => value.length >= param,
-                    message: '@{field} must be at least @{param} characters long'
-                }
+                    message: '@{field} must be at least @{param} characters long',
+                },
             ],
         });
         this.registerFunction({
@@ -35,8 +35,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => value.length <= param,
-                    message: '@{field} must be at most @{param} characters long'
-                }
+                    message: '@{field} must be at most @{param} characters long',
+                },
             ],
         });
         this.registerFunction({
@@ -47,8 +47,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => value.length === param,
-                    message: '@{field} must be exactly @{param} characters long'
-                }
+                    message: '@{field} must be exactly @{param} characters long',
+                },
             ],
         });
         this.registerFunction({
@@ -59,8 +59,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[a-zA-Z]+$/,
-                    message: '@{field} must contain only alphabets'
-                }
+                    message: '@{field} must contain only alphabets',
+                },
             ],
         });
         this.registerFunction({
@@ -71,8 +71,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[a-zA-Z\s]+$/,
-                    message: '@{field} must contain only alphabets and spaces'
-                }
+                    message: '@{field} must contain only alphabets and spaces',
+                },
             ],
         });
         this.registerFunction({
@@ -83,8 +83,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[0-9a-zA-Z]+$/,
-                    message: '@{field} must contain only alphabets and numbers'
-                }
+                    message: '@{field} must contain only alphabets and numbers',
+                },
             ],
         });
         this.registerFunction({
@@ -95,8 +95,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[0-9a-zA-Z\s]+$/,
-                    message: '@{field} must contain only alphabets, numbers, and spaces'
-                }
+                    message: '@{field} must contain only alphabets, numbers, and spaces',
+                },
             ],
         });
         this.registerFunction({
@@ -107,8 +107,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => (param as Array<any>).includes(value),
-                    message: '@{field} must be one of (@{param})'
-                }
+                    message: '@{field} must be one of (@{param})',
+                },
             ],
         });
         this.registerFunction({
@@ -119,8 +119,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => !(param as Array<any>).includes(value),
-                    message: '@{field} must not be one of (@{param})'
-                }
+                    message: '@{field} must not be one of (@{param})',
+                },
             ],
         });
         this.registerFunction({
@@ -131,8 +131,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => value === param,
-                    message: '@{field} must be equal to @{param}'
-                }
+                    message: '@{field} must be equal to @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -143,8 +143,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => value !== param,
-                    message: '@{field} must not be equal to @{param}'
-                }
+                    message: '@{field} must not be equal to @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -155,8 +155,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string, param: string) => value.includes(param),
-                    message: '@{field} must contain @{param}'
-                }
+                    message: '@{field} must contain @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -167,8 +167,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string, param: string) => !value.includes(param),
-                    message: '@{field} must not contain @{param}'
-                }
+                    message: '@{field} must not contain @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -179,8 +179,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string, param: string) => value.startsWith(param),
-                    message: '@{field} must start with @{param}'
-                }
+                    message: '@{field} must start with @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -191,8 +191,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string, param: string) => !value.startsWith(param),
-                    message: '@{field} must not start with @{param}'
-                }
+                    message: '@{field} must not start with @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -203,8 +203,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string, param: string) => value.endsWith(param),
-                    message: '@{field} must end with @{param}'
-                }
+                    message: '@{field} must end with @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -215,8 +215,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string, param: string) => !value.endsWith(param),
-                    message: '@{field} must not end with @{param}'
-                }
+                    message: '@{field} must not end with @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -227,8 +227,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[^A-Z]+$/,
-                    message: '@{field} must be in lowercase'
-                }
+                    message: '@{field} must be in lowercase',
+                },
             ],
         });
         this.registerFunction({
@@ -239,8 +239,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[^a-z]+$/,
-                    message: '@{field} must be in uppercase'
-                }
+                    message: '@{field} must be in uppercase',
+                },
             ],
         });
         this.registerFunction({
@@ -249,11 +249,26 @@ export class StringRule extends BaseRule {
             argumentType: 'string',
             aliases: ['strongPassword'],
             validators: [
-                { callback: value => /[A-Z]/.test(value), message: '@{field} must contain at least one uppercase letter' },
-                { callback: value => /[a-z]/.test(value), message: '@{field} must contain at least one lowercase letter' },
-                { callback: value => /\d/.test(value), message: '@{field} must contain at least one digit' },
-                { callback: value => /[!@#$%^&*]/.test(value), message: '@{field} must contain at least one special character' },
-                { callback: value => value.length >= 8, message: '@{field} must be at least 8 characters long' }
+                {
+                    callback: (value) => /[A-Z]/.test(value),
+                    message: '@{field} must contain at least one uppercase letter',
+                },
+                {
+                    callback: (value) => /[a-z]/.test(value),
+                    message: '@{field} must contain at least one lowercase letter',
+                },
+                {
+                    callback: (value) => /\d/.test(value),
+                    message: '@{field} must contain at least one digit',
+                },
+                {
+                    callback: (value) => /[!@#$%^&*]/.test(value),
+                    message: '@{field} must contain at least one special character',
+                },
+                {
+                    callback: (value) => value.length >= 8,
+                    message: '@{field} must be at least 8 characters long',
+                },
             ],
         });
         this.registerFunction({
@@ -264,8 +279,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: '@{field} must be a valid email address'
-                }
+                    message: '@{field} must be a valid email address',
+                },
             ],
         });
         this.registerFunction({
@@ -276,8 +291,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[6-9]{1}[0-9]{9}$/,
-                    message: '@{field} must be a valid mobile number'
-                }
+                    message: '@{field} must be a valid mobile number',
+                },
             ],
         });
         this.registerFunction({
@@ -288,8 +303,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[1-9]{1}[0-9]{2}\s{0,1}[0-9]{3}$/,
-                    message: '@{field} must be a valid pincode'
-                }
+                    message: '@{field} must be a valid pincode',
+                },
             ],
         });
         this.registerFunction({
@@ -300,8 +315,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
-                    message: '@{field} must be a valid PAN card number'
-                }
+                    message: '@{field} must be a valid PAN card number',
+                },
             ],
         });
         this.registerFunction({
@@ -312,8 +327,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[A-Z]{4}0[A-Z0-9]{6}$/,
-                    message: '@{field} must be a valid IFSC code'
-                }
+                    message: '@{field} must be a valid IFSC code',
+                },
             ],
         });
         this.registerFunction({
@@ -324,8 +339,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[0-9a-zA-Z-]+$/,
-                    message: '@{field} must be a valid slug'
-                }
+                    message: '@{field} must be a valid slug',
+                },
             ],
         });
         this.registerFunction({
@@ -335,9 +350,10 @@ export class StringRule extends BaseRule {
             aliases: ['url'],
             validators: [
                 {
-                    pattern: /\b(?:(?:https?|ftp):\/\/|www\.)[-a-z0-9+&@#\/%?=~_|!:,.;]*[-a-z0-9+&@#\/%=~_|]/i,
-                    message: '@{field} must be a valid URL'
-                }
+                    pattern:
+                        /\b(?:(?:https?|ftp):\/\/|www\.)[-a-z0-9+&@#/%?=~_|!:,.;]*[-a-z0-9+&@#/%=~_|]/i,
+                    message: '@{field} must be a valid URL',
+                },
             ],
         });
         this.registerFunction({
@@ -348,8 +364,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^https:\/\/.+/i,
-                    message: '@{field} must start with https://'
-                }
+                    message: '@{field} must start with https://',
+                },
             ],
         });
         this.registerFunction({
@@ -360,8 +376,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                    message: '@{field} must be a valid domain'
-                }
+                    message: '@{field} must be a valid domain',
+                },
             ],
         });
         this.registerFunction({
@@ -372,8 +388,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^(\d{1,3}\.){3}\d{1,3}$|^[a-f0-9:]+:[a-f0-9]+$/,
-                    message: '@{field} must be a valid IP address'
-                }
+                    message: '@{field} must be a valid IP address',
+                },
             ],
         });
         this.registerFunction({
@@ -384,8 +400,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^(\d{1,3}\.){3}\d{1,3}$/,
-                    message: '@{field} must be a valid IPv4 address'
-                }
+                    message: '@{field} must be a valid IPv4 address',
+                },
             ],
         });
         this.registerFunction({
@@ -396,8 +412,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern: /^[a-f0-9:]+:[a-f0-9]+$/,
-                    message: '@{field} must be a valid IPv6 address'
-                }
+                    message: '@{field} must be a valid IPv6 address',
+                },
             ],
         });
         this.registerFunction({
@@ -407,9 +423,10 @@ export class StringRule extends BaseRule {
             aliases: ['uuid'],
             validators: [
                 {
-                    pattern: /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-                    message: '@{field} must be a valid UUID'
-                }
+                    pattern:
+                        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+                    message: '@{field} must be a valid UUID',
+                },
             ],
         });
         this.registerFunction({
@@ -420,8 +437,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string) => !/\s/.test(value),
-                    message: '@{field} must not contain spaces'
-                }
+                    message: '@{field} must not contain spaces',
+                },
             ],
         });
         this.registerFunction({
@@ -432,8 +449,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string) => !/[\u{1F600}-\u{1F6FF}]/u.test(value),
-                    message: '@{field} must not contain emoji'
-                }
+                    message: '@{field} must not contain emoji',
+                },
             ],
         });
         this.registerFunction({
@@ -443,9 +460,10 @@ export class StringRule extends BaseRule {
             aliases: ['asciiOnly'],
             validators: [
                 {
+                    // eslint-disable-next-line no-control-regex
                     callback: (value: string) => /^[\x00-\x7F]*$/.test(value),
-                    message: '@{field} must contain only ASCII characters'
-                }
+                    message: '@{field} must contain only ASCII characters',
+                },
             ],
         });
         this.registerFunction({
@@ -456,8 +474,8 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string) => isJson(value),
-                    message: '@{field} must be a valid JSON string'
-                }
+                    message: '@{field} must be a valid JSON string',
+                },
             ],
         });
         this.registerFunction({
@@ -471,8 +489,9 @@ export class StringRule extends BaseRule {
                         const words = value.trim().split(/\\s+/).length;
                         return words >= param.min && words <= param.max;
                     },
-                    message: '@{field} must have a word count between @{param.min} and @{param.max}'
-                }
+                    message:
+                        '@{field} must have a word count between @{param.min} and @{param.max}',
+                },
             ],
         });
         this.registerFunction({
@@ -484,11 +503,12 @@ export class StringRule extends BaseRule {
                 {
                     callback: (value: string) => {
                         if (typeof value !== 'string') return false;
-                        const regex = /^-?([1-8]?\d(\.\d+)?|90(\.0+)?),\s*-?((1[0-7]\d(\.\d+)?)|(\d{1,2}(\.\d+)?|180(\.0+)?))$/;
+                        const regex =
+                            /^-?([1-8]?\d(\.\d+)?|90(\.0+)?),\s*-?((1[0-7]\d(\.\d+)?)|(\d{1,2}(\.\d+)?|180(\.0+)?))$/;
                         return regex.test(value.trim());
                     },
-                    message: '@{field} must be a valid latitude,longitude pair'
-                }
+                    message: '@{field} must be a valid latitude,longitude pair',
+                },
             ],
         });
     }

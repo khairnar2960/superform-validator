@@ -39,19 +39,19 @@ SuperForm Validator provides a simple, flexible way to validate native HTML form
 
 ```js
 const schema = {
-  name: "require|minLength(2)|maxLength(50)",
-  email: "require|email",
-  password: "require|minLength(6)",
+  name: 'require|minLength(2)|maxLength(50)',
+  email: 'require|email',
+  password: 'require|minLength(6)',
 };
 
 const validator = FormValidator.init(
-  "#myForm",
+  '#myForm',
   schema,
   (data) => {
-    console.log("Form is valid", data);
+    console.log('Form is valid', data);
   },
   (errors) => {
-    console.log("Validation errors", errors);
+    console.log('Validation errors', errors);
   },
 );
 
@@ -65,7 +65,7 @@ validator.enableLiveValidation();
 Enable real-time validation on specific events:
 
 ```js
-validator.enableLiveValidation(["blur", "change", "input"]);
+validator.enableLiveValidation(['blur', 'change', 'input']);
 ```
 
 _Default events: blur and change._
@@ -95,10 +95,10 @@ validator.reset();
 Example:
 
 ```js
-const validator = FormValidator.init("#myForm", schema, onValid, onError, {
-  errorElement: "span",
-  errorClass: "input-error",
-  errorId: "error-@{field}",
+const validator = FormValidator.init('#myForm', schema, onValid, onError, {
+  errorElement: 'span',
+  errorClass: 'input-error',
+  errorId: 'error-@{field}',
 });
 ```
 
@@ -109,7 +109,7 @@ const validator = FormValidator.init("#myForm", schema, onValid, onError, {
 ### String Format:
 
 ```js
-name: "require|minLength(2)|maxLength(20)";
+name: 'require|minLength(2)|maxLength(20)';
 ```
 
 ### Object Format with Custom Messages:
@@ -133,9 +133,9 @@ name: {
 
 ```js
 const schema = {
-  resume: "require|maxFiles(1)|maxFileSize(500kb)|fileAccepts(pdf,docx)",
-  date_of_birth: "require|date|dateBefore(2017-01-01)|dateAfter(1990-01-01)",
-  portfolio_link: "optional|url",
+  resume: 'require|maxFiles(1)|maxFileSize(500kb)|fileAccepts(pdf,docx)',
+  date_of_birth: 'require|date|dateBefore(2017-01-01)|dateAfter(1990-01-01)',
+  portfolio_link: 'optional|url',
 };
 ```
 

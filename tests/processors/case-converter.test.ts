@@ -20,6 +20,6 @@ describe('CaseConverter', () => {
         const c = new CaseConverter();
         const sig = c.generateSignatures();
         expect(sig.type).toBe('case');
-        expect(sig.rules.some(r => r.aliases.length > 0)).toBe(true);
+        expect(sig.rules.some((r) => r.aliases.length > 0)).toBe(true);
     });
 });

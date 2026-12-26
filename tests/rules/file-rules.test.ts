@@ -41,13 +41,23 @@ describe('FileRule', async () => {
         const okMin = await rule.validate('minSize', files, { bytes: 300, raw: '300B' }, {} as any);
         expect(okMin.valid).toBe(true);
 
-        const badMin = await rule.validate('minSize', files, { bytes: 500, raw: '500B' }, {} as any);
+        const badMin = await rule.validate(
+            'minSize',
+            files,
+            { bytes: 500, raw: '500B' },
+            {} as any,
+        );
         expect(badMin.valid).toBe(false);
 
         const okMax = await rule.validate('maxSize', files, { bytes: 500, raw: '500B' }, {} as any);
         expect(okMax.valid).toBe(true);
 
-        const badMax = await rule.validate('maxSize', files, { bytes: 200, raw: '200B' }, {} as any);
+        const badMax = await rule.validate(
+            'maxSize',
+            files,
+            { bytes: 200, raw: '200B' },
+            {} as any,
+        );
         expect(badMax.valid).toBe(false);
     });
 

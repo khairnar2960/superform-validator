@@ -1,25 +1,25 @@
-import { registerRule } from "./rule-registry.js";
-import type { RuleFunctionSchema } from "./rules/base-rule.js";
-import { type ParsedSchema, parseSchema, type RawSchema } from "./schema-parser.js";
-import { validateField, type ValidationResponse } from "./validator-engine.js";
+import { registerRule } from './rule-registry.js';
+import type { RuleFunctionSchema } from './rules/base-rule.js';
+import { type ParsedSchema, parseSchema, type RawSchema } from './schema-parser.js';
+import { validateField, type ValidationResponse } from './validator-engine.js';
 
 export type ValidCallback = (valid: Record<string, any>) => void;
 export type InvalidCallback = (invalid: Record<string, any>) => void;
-export type AllowedEvents = "blur" | "change" | "focus" | "input";
-export type InputElement = HTMLSelectElement|HTMLInputElement|HTMLTextAreaElement|null;
+export type AllowedEvents = 'blur' | 'change' | 'focus' | 'input';
+export type InputElement = HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement | null;
 
 export interface ValidatorOptions {
-    errorElement?: keyof HTMLElementTagNameMap,
-    errorClass?: string,
-    errorId?: string
+    errorElement?: keyof HTMLElementTagNameMap;
+    errorClass?: string;
+    errorId?: string;
 }
 
 export interface TransformedFileList {
-    file: File,
-    name: string,
-    size: number,
-    type: string,
-    extension: string,
+    file: File;
+    name: string;
+    size: number;
+    type: string;
+    extension: string;
 }
 
 const escapeSelector = (value: string): string => {
@@ -32,33 +32,37 @@ const escapeSelector = (value: string): string => {
 const transformFiles = (files: FileList): TransformedFileList[] => {
     return Array.from(files).map((file: File) => {
         const { name, size, type } = file;
-        const ext = name.split('.')
+        const ext = name.split('.');
         return {
-            file, name, size, type, extension: (ext.length > 1 ? ext.at(-1) : '') as string
-        }
-    })
-}
+            file,
+            name,
+            size,
+            type,
+            extension: (ext.length > 1 ? ext.at(-1) : '') as string,
+        };
+    });
+};
 
 class Validator {
     private form: HTMLFormElement;
     private rawSchema: RawSchema;
     private fields: ParsedSchema;
-    private onValid: ValidCallback|null;
-    private onError: InvalidCallback|null;
+    private onValid: ValidCallback | null;
+    private onError: InvalidCallback | null;
     private errors: Record<string, string>;
 
     private errorElement: keyof HTMLElementTagNameMap = 'div';
     private errorClass: string = 'validation-error';
     private errorId: string = '@{field}-error';
 
-	constructor(
-        form: HTMLFormElement|string,
+    constructor(
+        form: HTMLFormElement | string,
         schema: RawSchema = {},
-        onValid: ValidCallback|null = null,
-        onError: InvalidCallback|null = null,
-        options: ValidatorOptions = {}
+        onValid: ValidCallback | null = null,
+        onError: InvalidCallback | null = null,
+        options: ValidatorOptions = {},
     ) {
-		this.form = this.resolveForm(form);
+        this.form = this.resolveForm(form);
         this.rawSchema = schema;
         this.fields = parseSchema(schema);
         this.onValid = onValid;
@@ -66,7 +70,7 @@ class Validator {
         this.errors = {};
         this.bind();
         this.parseOptions(options);
-	}
+    }
 
     parseOptions(options: ValidatorOptions): void {
         if (options.errorElement) {
@@ -78,7 +82,8 @@ class Validator {
         }
 
         if (options.errorId) {
-            if (!/^([a-z-]+)?(@\{field\})([a-z-]+)?$/.test(options.errorId)) throw new Error('Invalid template for error id');
+            if (!/^([a-z-]+)?(@\{field\})([a-z-]+)?$/.test(options.errorId))
+                throw new Error('Invalid template for error id');
 
             this.errorId = options.errorId;
         }
@@ -88,7 +93,7 @@ class Validator {
         return String(this.errorId).replaceAll('@{field}', fieldName);
     }
 
-    resolveForm(input: HTMLFormElement|string): HTMLFormElement {
+    resolveForm(input: HTMLFormElement | string): HTMLFormElement {
         if ('string' === typeof input) {
             const node = document.querySelector(input);
             if (node && node.nodeName === 'FORM') return node as HTMLFormElement;
@@ -99,11 +104,15 @@ class Validator {
     }
 
     bind() {
-        this.form.addEventListener('submit', async e => {
+        this.form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const { valid, validated = {} } = await this.validate();
             if (valid) {
-                'function' === typeof this.onValid ? this.onValid(validated) : this.form.submit();
+                if ('function' === typeof this.onValid) {
+                    this.onValid(validated);
+                } else {
+                    this.form.submit();
+                }
             } else {
                 this.scrollToFirstError();
                 if ('function' === typeof this.onError) {
@@ -115,10 +124,10 @@ class Validator {
     }
 
     enableLiveValidation(events: AllowedEvents[] = ['blur', 'change']): this {
-        for (let field in this.fields) {
+        for (const field in this.fields) {
             const elements = this.form.querySelectorAll(`[name="${escapeSelector(field)}"]`);
-            events.forEach(event => {
-                elements.forEach(el => {
+            events.forEach((event) => {
+                elements.forEach((el) => {
                     el.addEventListener(event, () => {
                         this.validateField(field, this.collectFieldValues());
                         this.renderErrors();
@@ -134,23 +143,33 @@ class Validator {
         const fieldValues: Record<string, any> = {};
         for (const field in this.fields) {
             const rule = this.fields[field];
-            const hasArray = rule.some(r => r.type === 'array');
+            const hasArray = rule.some((r) => r.type === 'array');
             fieldValues[field] = hasArray ? formData.getAll(field) : formData.get(field);
         }
         return fieldValues;
     }
 
-    async validateField(fieldName: string, fieldValues: Record<string, any> = {}): Promise<ValidationResponse> {
+    async validateField(
+        fieldName: string,
+        fieldValues: Record<string, any> = {},
+    ): Promise<ValidationResponse> {
         const formData = this.collectFieldValues();
         const el = this.form.querySelector(`[name="${escapeSelector(fieldName)}"]`) as InputElement;
         const rules = this.fields[fieldName] || [];
         if (!el || !rules.length) return { valid: true };
 
-        const value = el instanceof HTMLInputElement ? (
-                el.type === 'file' ? transformFiles(el.files as FileList) : formData[fieldName]
-            ) : formData[fieldName];
+        const value =
+            el instanceof HTMLInputElement
+                ? el.type === 'file'
+                    ? transformFiles(el.files as FileList)
+                    : formData[fieldName]
+                : formData[fieldName];
 
-        const result: ValidationResponse = await validateField(value, [fieldName, rules], fieldValues);
+        const result: ValidationResponse = await validateField(
+            value,
+            [fieldName, rules],
+            fieldValues,
+        );
 
         if (!result.valid) {
             this.errors[fieldName] = result?.error as string;
@@ -160,7 +179,7 @@ class Validator {
         return result;
     }
 
-    async validate(): Promise<{ valid: boolean, validated: Record<string, any> }> {
+    async validate(): Promise<{ valid: boolean; validated: Record<string, any> }> {
         const validated: Record<string, any> = {};
         this.errors = {};
         const fieldValues = this.collectFieldValues();
@@ -178,7 +197,9 @@ class Validator {
     scrollToFirstError() {
         if (Object.keys(this.errors).length > 0) {
             const firstField = Object.keys(this.errors)[0];
-            const el = this.form.querySelector(`[name="${escapeSelector(firstField)}"]`) as InputElement;
+            const el = this.form.querySelector(
+                `[name="${escapeSelector(firstField)}"]`,
+            ) as InputElement;
             if (el) {
                 el.focus();
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -190,7 +211,9 @@ class Validator {
         const errorClass = this.errorClass;
         const errorElement = this.errorElement;
         for (const field in this.fields) {
-            const fieldElement = this.form.querySelector(`[name="${escapeSelector(field)}"]`) as InputElement;
+            const fieldElement = this.form.querySelector(
+                `[name="${escapeSelector(field)}"]`,
+            ) as InputElement;
             let parentNode = fieldElement?.parentNode as Element | null;
             const isGroup = parentNode ? parentNode.classList.contains('input-group') : false;
             parentNode = parentNode || this.form;
@@ -201,7 +224,13 @@ class Validator {
             let element = this.form.querySelector(errorId);
 
             if (!errorMessage) {
-                element ? element.classList.contains(errorClass) ? element.remove() : (element.textContent = '') : null;
+                if (element) {
+                    if (element.classList.contains(errorClass)) {
+                        element.remove();
+                    } else {
+                        element.textContent = '';
+                    }
+                }
             } else {
                 if (!element) {
                     element = document.createElement(errorElement);
@@ -233,11 +262,11 @@ class Validator {
 export { registerRule };
 
 export const init = (
-    form: HTMLFormElement|string,
+    form: HTMLFormElement | string,
     schema: RawSchema = {},
-    onValid: ValidCallback|null = null,
-    onError: InvalidCallback|null = null,
-    options: ValidatorOptions = {}
-)  => {
+    onValid: ValidCallback | null = null,
+    onError: InvalidCallback | null = null,
+    options: ValidatorOptions = {},
+) => {
     return new Validator(form, schema, onValid, onError, options);
-}
+};

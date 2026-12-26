@@ -4,7 +4,7 @@ import { Random } from '../../src/utils/random';
 describe('Random utilities', () => {
     it('string respects length and custom charset', () => {
         const s = Random.string(8, { charset: 'abc' });
-		
+
         expect(s.length).toBe(8);
         for (const ch of s) expect('abc').toContain(ch);
 
@@ -73,7 +73,9 @@ describe('Random utilities', () => {
 
     it('uuid, color and hash sizes', () => {
         const uuid = Random.uuid();
-        expect(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(uuid)).toBe(true);
+        expect(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(uuid),
+        ).toBe(true);
 
         const color = Random.color();
         expect(/^#[0-9a-f]{6}$/i.test(color)).toBe(true);
@@ -93,7 +95,7 @@ describe('Random utilities', () => {
         const uniq = Random.uniqueFromArray(arr, 2);
         expect(uniq.length).toBeGreaterThanOrEqual(1);
         expect(uniq.length).toBeLessThanOrEqual(2);
-        uniq.forEach(v => expect(arr).toContain(v));
+        uniq.forEach((v) => expect(arr).toContain(v));
     });
 
     it('uniqueValues throws for undefined generator and returns unique results otherwise', () => {

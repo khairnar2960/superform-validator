@@ -1,12 +1,11 @@
-import { BaseRule } from "./base-rule.js";
-import { isLatitude, isLongitude } from "./core-rules.js";
+import { BaseRule } from './base-rule.js';
+import { isLatitude, isLongitude } from './core-rules.js';
 
 // Float: Typically provides around 7 decimal digits of precision.
 // Double: Offers higher precision, usually around 15-16 decimal digits.
 // Decimal: Provides the highest precision among the three, often with a larger number of decimal places
 
 export class FloatRule extends BaseRule {
-
     constructor() {
         super('float', {
             name: 'valid',
@@ -15,10 +14,12 @@ export class FloatRule extends BaseRule {
             aliases: ['float', 'double'],
             validators: [
                 {
-                    callback: (value) => /^([+-]?([0-9]+[.][0-9]+))$/.test(String(value)) && !isNaN(parseFloat(value)),
+                    callback: (value) =>
+                        /^([+-]?([0-9]+[.][0-9]+))$/.test(String(value)) &&
+                        !isNaN(parseFloat(value)),
                     message: '@{field} must be a valid decimal number',
-                }
-            ]
+                },
+            ],
         });
 
         this.registerFunction({
@@ -29,9 +30,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => parseFloat(value) >= 0,
-                    message: '@{field} must be a positive decimal number'
-                }
-            ]
+                    message: '@{field} must be a positive decimal number',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -42,9 +43,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => parseFloat(value) < 0,
-                    message: '@{field} must be a negative decimal number'
-                }
-            ]
+                    message: '@{field} must be a negative decimal number',
+                },
+            ],
         });
 
         // Register functions
@@ -56,9 +57,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseFloat(value) >= param,
-                    message: '@{field} must be at least @{param}'
-                }
-            ]
+                    message: '@{field} must be at least @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -69,9 +70,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseFloat(value) <= param,
-                    message: '@{field} must be at most @{param}'
-                }
-            ]
+                    message: '@{field} must be at most @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -81,10 +82,11 @@ export class FloatRule extends BaseRule {
             aliases: ['floatBetween'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) >= param.min && parseFloat(value) <= param.max,
-                    message: '@{field} must be between @{param.min} and @{param.max}'
-                }
-            ]
+                    callback: (value, param) =>
+                        parseFloat(value) >= param.min && parseFloat(value) <= param.max,
+                    message: '@{field} must be between @{param.min} and @{param.max}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -95,9 +97,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseFloat(value) === param,
-                    message: '@{field} must be equal to @{param}'
-                }
-            ]
+                    message: '@{field} must be equal to @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -108,9 +110,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseFloat(value) !== param,
-                    message: '@{field} must not be equal to @{param}'
-                }
-            ]
+                    message: '@{field} must not be equal to @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -121,9 +123,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseFloat(value) > param,
-                    message: '@{field} must be greater than @{param}'
-                }
-            ]
+                    message: '@{field} must be greater than @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -134,9 +136,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseFloat(value) >= param,
-                    message: '@{field} must be greater than or equal to @{param}'
-                }
-            ]
+                    message: '@{field} must be greater than or equal to @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -147,9 +149,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseFloat(value) < param,
-                    message: '@{field} must be less than @{param}'
-                }
-            ]
+                    message: '@{field} must be less than @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -160,9 +162,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseFloat(value) <= param,
-                    message: '@{field} must be less than or equal to @{param}'
-                }
-            ]
+                    message: '@{field} must be less than or equal to @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -173,9 +175,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => isLongitude(parseFloat(value)),
-                    message: '@{field} must be a valid longitude'
-                }
-            ]
+                    message: '@{field} must be a valid longitude',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -186,9 +188,9 @@ export class FloatRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => isLatitude(parseFloat(value)),
-                    message: '@{field} must be a valid latitude'
-                }
-            ]
+                    message: '@{field} must be a valid latitude',
+                },
+            ],
         });
     }
 }

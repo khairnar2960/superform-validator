@@ -17,9 +17,9 @@ Quick overview
 1. validate
 
 ```ts
-import { validate } from "superform-validator/react";
+import { validate } from 'superform-validator/react';
 
-const result = await validate(schema, { email: "a@b.com" });
+const result = await validate(schema, { email: 'a@b.com' });
 if (!result.valid) console.log(result.errors);
 else console.log(result.validated);
 ```
@@ -29,9 +29,7 @@ else console.log(result.validated);
 ```tsx
 const { errors, validated, validate, handleSubmit } = useValidator(schema);
 
-<form onSubmit={handleSubmit((valid) => console.log(valid))}>
-  {/* fields */}
-</form>;
+<form onSubmit={handleSubmit((valid) => console.log(valid))}>{/* fields */}</form>;
 ```
 
 3. useForm (recommended)
@@ -43,17 +41,17 @@ const { register, handleSubmit, errors, control, watch } = useForm(schema, {
 });
 
 // register usage for controlled inputs
-<input {...register("name")} />;
+<input {...register('name')} />;
 
 // controller usage
-const { field } = useController({ name: "name", control });
+const { field } = useController({ name: 'name', control });
 <input {...field} />;
 
 // watch & dirty
-const current = watch("name");
+const current = watch('name');
 
 // unregister
-control.unregister("tempField");
+control.unregister('tempField');
 ```
 
 API details

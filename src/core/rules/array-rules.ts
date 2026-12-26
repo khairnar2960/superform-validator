@@ -1,5 +1,12 @@
-import { BaseRule } from "./base-rule.js";
-import { isArray, isArrayOf, isEmpty, isLatitude, isLongitude, type TypeOfArray } from "./core-rules.js";
+import { BaseRule } from './base-rule.js';
+import {
+    isArray,
+    isArrayOf,
+    isEmpty,
+    isLatitude,
+    isLongitude,
+    type TypeOfArray,
+} from './core-rules.js';
 
 export class ArrayRule extends BaseRule {
     constructor() {
@@ -12,7 +19,7 @@ export class ArrayRule extends BaseRule {
                 {
                     callback: (value: any) => isArray(value),
                     message: '@{field} must be a valid array',
-                }
+                },
             ],
         });
         this.registerFunction({
@@ -23,20 +30,21 @@ export class ArrayRule extends BaseRule {
             validators: [
                 {
                     callback: (value: any) => isArray(value) && !isEmpty(value),
-                    message: '@{field} cannot be empty array'
-                }
+                    message: '@{field} cannot be empty array',
+                },
             ],
         });
-		this.registerFunction({
+        this.registerFunction({
             name: 'unique',
             paramType: 'none',
             argumentType: 'any',
             aliases: ['uniqueArray'],
             validators: [
                 {
-                    callback: (value: any) => isArray(value) && new Set(value).size === value.length,
-                    message: '@{field} must have unique items'
-                }
+                    callback: (value: any) =>
+                        isArray(value) && new Set(value).size === value.length,
+                    message: '@{field} must have unique items',
+                },
             ],
         });
         this.registerFunction({
@@ -47,8 +55,8 @@ export class ArrayRule extends BaseRule {
             validators: [
                 {
                     callback: (value: any, param) => isArray(value) && value.length >= param,
-                    message: '@{field} must have at least @{param} items'
-                }
+                    message: '@{field} must have at least @{param} items',
+                },
             ],
         });
         this.registerFunction({
@@ -59,8 +67,8 @@ export class ArrayRule extends BaseRule {
             validators: [
                 {
                     callback: (value: any, param) => isArray(value) && value.length <= param,
-                    message: '@{field} must have maximum @{param} items'
-                }
+                    message: '@{field} must have maximum @{param} items',
+                },
             ],
         });
         this.registerFunction({
@@ -71,8 +79,8 @@ export class ArrayRule extends BaseRule {
             validators: [
                 {
                     callback: (value: any, param) => isArray(value) && value.includes(param),
-                    message: '@{field} must include @{param}'
-                }
+                    message: '@{field} must include @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -83,8 +91,8 @@ export class ArrayRule extends BaseRule {
             validators: [
                 {
                     callback: (value: any, param) => isArray(value) && !value.includes(param),
-                    message: '@{field} must not include @{param}'
-                }
+                    message: '@{field} must not include @{param}',
+                },
             ],
         });
         this.registerFunction({
@@ -100,8 +108,8 @@ export class ArrayRule extends BaseRule {
 
                         return isLatitude(lat) && isLongitude(lng);
                     },
-                    message: '@{field} must be a valid [latitude, longitude] coordinate array'
-                }
+                    message: '@{field} must be a valid [latitude, longitude] coordinate array',
+                },
             ],
         });
         this.registerFunction({
@@ -114,11 +122,11 @@ export class ArrayRule extends BaseRule {
                     callback: (value: any) => {
                         if (!isArray(value) || value.length !== 2) return false;
                         const [lng, lat] = value;
-                        
+
                         return isLatitude(lat) && isLongitude(lng);
                     },
-                    message: '@{field} must be a valid [longitude, latitude] coordinate array'
-                }
+                    message: '@{field} must be a valid [longitude, latitude] coordinate array',
+                },
             ],
         });
         this.registerFunction({
@@ -131,8 +139,8 @@ export class ArrayRule extends BaseRule {
                     callback: (value: any, param: TypeOfArray) => {
                         return isArrayOf(value, param);
                     },
-                    message: '@{field} must be a valid array of @{param}'
-                }
+                    message: '@{field} must be a valid array of @{param}',
+                },
             ],
         });
 
@@ -146,8 +154,8 @@ export class ArrayRule extends BaseRule {
                     callback: (value: any, param: TypeOfArray) => {
                         return !isArrayOf(value, param);
                     },
-                    message: '@{field} must not be an array of @{param}'
-                }
+                    message: '@{field} must not be an array of @{param}',
+                },
             ],
         });
     }

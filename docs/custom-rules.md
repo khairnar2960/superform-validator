@@ -9,7 +9,7 @@ SuperForm Validator allows you to define your own validation rules to fit any sp
 ### Using `custom(/regex/flag)`
 
 ```js
-quantity: "require|integer|custom(/^\d*[05]$/)";
+quantity: 'require|integer|custom(/^\d*[05]$/)';
 ```
 
 > In-String regex also supports flags (i,g,m...)
@@ -71,25 +71,25 @@ validator.registerRule(schema, type);
 ```js
 FormValidator.registerRule(
   {
-    name: "isEven",
-    paramType: "none",
-    argumentType: "integer",
-    aliases: ["even"],
+    name: 'isEven',
+    paramType: 'none',
+    argumentType: 'integer',
+    aliases: ['even'],
     validators: [
       {
         callback: (value) => parseInt(value) % 2 === 0,
-        message: "@{field} must be an even number",
+        message: '@{field} must be an even number',
       },
     ],
   },
-  "integer",
+  'integer',
 );
 ```
 
 Use in schema:
 
 ```js
-age: "require|integer|integer::isEven";
+age: 'require|integer|integer::isEven';
 ```
 
 ---
@@ -109,11 +109,7 @@ age: "require|integer|integer::isEven";
 ### 🔧 Validator Callback Signature
 
 ```ts
-type callback = (
-  value: any,
-  param: any,
-  fields: Record<string, Field>,
-) => boolean;
+type callback = (value: any, param: any, fields: Record<string, Field>) => boolean;
 
 interface Field {
   name: string;
@@ -128,24 +124,24 @@ interface Field {
 ```js
 FormValidator.registerRule(
   {
-    name: "isMultiple",
-    paramType: "single",
-    argumentType: "integer",
-    aliases: ["multipleOf"],
+    name: 'isMultiple',
+    paramType: 'single',
+    argumentType: 'integer',
+    aliases: ['multipleOf'],
     validators: [
       {
         callback: (value, param) => parseInt(value) % param === 0,
-        message: "@{field} must be a multiple of @{param}",
+        message: '@{field} must be a multiple of @{param}',
       },
     ],
   },
-  "integer",
+  'integer',
 );
 
 // Usage
-quantity: "require|integer|integer::isMultiple(5)";
+quantity: 'require|integer|integer::isMultiple(5)';
 // OR
-quantity: "require|integer|multipleOf(5)";
+quantity: 'require|integer|multipleOf(5)';
 // Error message `Quantity must be a multiple of 5`
 ```
 

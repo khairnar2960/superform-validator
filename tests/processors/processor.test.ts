@@ -9,7 +9,7 @@ describe('Processor base', () => {
             paramType: 'none',
             argumentType: 'any',
             aliases: ['def'],
-            processors: [(v: any) => v + 'a']
+            processors: [(v: any) => v + 'a'],
         });
 
         expect(proc.process('default', 'x')).toBe('xa');
@@ -19,10 +19,7 @@ describe('Processor base', () => {
             paramType: 'none',
             argumentType: 'any',
             aliases: [],
-            processors: [
-                (v: any) => v + '1',
-                (v: any) => v + '2',
-            ]
+            processors: [(v: any) => v + '1', (v: any) => v + '2'],
         });
 
         expect(proc.process('chain', 'x')).toBe('x12');
@@ -35,7 +32,7 @@ describe('Processor base', () => {
             paramType: 'none',
             argumentType: 'string',
             aliases: ['toLowercase'],
-            processors: [(v: string) => v.toLowerCase()]
+            processors: [(v: string) => v.toLowerCase()],
         });
 
         const sig = proc.generateSignatures();

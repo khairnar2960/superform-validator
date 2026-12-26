@@ -1,7 +1,6 @@
-import { BaseRule } from "./base-rule.js";
+import { BaseRule } from './base-rule.js';
 
 export class IntegerRule extends BaseRule {
-
     constructor() {
         super('integer', {
             name: 'valid',
@@ -12,8 +11,8 @@ export class IntegerRule extends BaseRule {
                 {
                     callback: (value) => /^[+-]?[0-9]+$/.test(String(value)),
                     message: '@{field} must be a valid integer',
-                }
-            ]
+                },
+            ],
         });
 
         this.registerFunction({
@@ -24,9 +23,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => parseInt(value) >= 0,
-                    message: '@{field} must be a positive integer'
-                }
-            ]
+                    message: '@{field} must be a positive integer',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -37,9 +36,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => parseInt(value) < 0,
-                    message: '@{field} must be a negative integer'
-                }
-            ]
+                    message: '@{field} must be a negative integer',
+                },
+            ],
         });
 
         // Register functions
@@ -51,9 +50,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseInt(value) >= param,
-                    message: '@{field} must be at least @{param}'
-                }
-            ]
+                    message: '@{field} must be at least @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -64,9 +63,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseInt(value) <= param,
-                    message: '@{field} must be at most @{param}'
-                }
-            ]
+                    message: '@{field} must be at most @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -76,10 +75,11 @@ export class IntegerRule extends BaseRule {
             aliases: ['intBetween'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) >= param.min && parseInt(value) <= param.max,
-                    message: '@{field} must be between @{param.min} and @{param.max}'
-                }
-            ]
+                    callback: (value, param) =>
+                        parseInt(value) >= param.min && parseInt(value) <= param.max,
+                    message: '@{field} must be between @{param.min} and @{param.max}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -90,9 +90,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => parseInt(value) % 2 === 0,
-                    message: '@{field} must be an even integer'
-                }
-            ]
+                    message: '@{field} must be an even integer',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -103,9 +103,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value) => parseInt(value) % 2 !== 0,
-                    message: '@{field} must be an odd integer'
-                }
-            ]
+                    message: '@{field} must be an odd integer',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -116,9 +116,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseInt(value) === param,
-                    message: '@{field} must be equal to @{param}'
-                }
-            ]
+                    message: '@{field} must be equal to @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -129,9 +129,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseInt(value) !== param,
-                    message: '@{field} must not be equal to @{param}'
-                }
-            ]
+                    message: '@{field} must not be equal to @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -142,9 +142,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseInt(value) > param,
-                    message: '@{field} must be greater than @{param}'
-                }
-            ]
+                    message: '@{field} must be greater than @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -155,9 +155,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseInt(value) >= param,
-                    message: '@{field} must be greater than or equal to @{param}'
-                }
-            ]
+                    message: '@{field} must be greater than or equal to @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -168,9 +168,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseInt(value) < param,
-                    message: '@{field} must be less than @{param}'
-                }
-            ]
+                    message: '@{field} must be less than @{param}',
+                },
+            ],
         });
 
         this.registerFunction({
@@ -181,9 +181,9 @@ export class IntegerRule extends BaseRule {
             validators: [
                 {
                     callback: (value, param) => parseInt(value) <= param,
-                    message: '@{field} must be less than or equal to @{param}'
-                }
-            ]
+                    message: '@{field} must be less than or equal to @{param}',
+                },
+            ],
         });
     }
 }

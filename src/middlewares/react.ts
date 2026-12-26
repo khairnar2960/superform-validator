@@ -1,6 +1,6 @@
-import { useState, useCallback, useMemo, useRef } from "react";
-import { validate as validator } from "../core/validator-engine.js";
-import { parseSchema, type RawSchema } from "../core/schema-parser.js";
+import { useState, useCallback, useMemo, useRef } from 'react';
+import { validate as validator } from '../core/validator-engine.js';
+import { parseSchema, type RawSchema } from '../core/schema-parser.js';
 
 export interface ReactValidationResult<T> {
     valid: boolean;
@@ -14,7 +14,7 @@ export interface ReactValidationResult<T> {
  */
 export async function validate<T extends RawSchema>(
     schema: T,
-    values: Record<keyof T, any> = ({} as Record<keyof T, any>)
+    values: Record<keyof T, any> = {} as Record<keyof T, any>,
 ): Promise<ReactValidationResult<T>> {
     const parsed = parseSchema(schema);
     const validatedMap = await validator(parsed, values || {});
@@ -33,10 +33,10 @@ export async function validate<T extends RawSchema>(
             Object.entries(validatedMap).map(([field, { processedValue }]) => [
                 field,
                 processedValue,
-            ])
+            ]),
         ) as Record<keyof T, any>,
     };
-};
+}
 
 // Helper utilities for nested (dot-notation) access and simple deep-equal
 const getAt = (obj: any, path: string) => {
@@ -54,11 +54,15 @@ const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const setAt = (obj: any, path: string, value: any) => {
     const parts = path.split('.');
-    if (parts.some(p => UNSAFE_KEYS.has(p))) return;
+    if (parts.some((p) => UNSAFE_KEYS.has(p))) return;
     const last = parts.pop() as string;
     let cur = obj;
     for (const p of parts) {
-        if (cur[p] == null || typeof cur[p] !== 'object' || !Object.prototype.hasOwnProperty.call(cur, p)) {
+        if (
+            cur[p] == null ||
+            typeof cur[p] !== 'object' ||
+            !Object.prototype.hasOwnProperty.call(cur, p)
+        ) {
             cur[p] = {};
         }
         cur = cur[p];
@@ -68,7 +72,7 @@ const setAt = (obj: any, path: string, value: any) => {
 
 const unsetAt = (obj: any, path: string) => {
     const parts = path.split('.');
-    if (parts.some(p => UNSAFE_KEYS.has(p))) return;
+    if (parts.some((p) => UNSAFE_KEYS.has(p))) return;
     const last = parts.pop() as string;
     let cur = obj;
     const stack = [] as any[];
@@ -90,7 +94,7 @@ const unsetAt = (obj: any, path: string) => {
 const deepEqual = (a: any, b: any) => {
     try {
         return JSON.stringify(a) === JSON.stringify(b);
-    } catch (e) {
+    } catch (_e) {
         return a === b;
     }
 };
@@ -128,13 +132,13 @@ export function useValidator<T extends RawSchema>(schema: T) {
                 Object.entries(validatedMap).map(([field, { processedValue }]) => [
                     field,
                     processedValue,
-                ])
+                ]),
             ) as Record<keyof T, any>;
             setErrors({} as Record<keyof T, string>);
             setValidated(validatedObj);
             return { valid: true, validated: validatedObj } as ReactValidationResult<T>;
         },
-        [parsedSchema]
+        [parsedSchema],
     );
 
     /**
@@ -151,20 +155,20 @@ export function useValidator<T extends RawSchema>(schema: T) {
     const handleSubmit = useCallback(
         (
             onValid: (validated: Record<keyof T, any>) => void,
-            onInvalid?: (errors: Record<keyof T, string>) => void
+            onInvalid?: (errors: Record<keyof T, string>) => void,
         ) => {
             return async (e?: React.FormEvent, values?: Record<keyof T, any>) => {
-                if (e && typeof (e as any).preventDefault === "function")
+                if (e && typeof (e as any).preventDefault === 'function')
                     (e as any).preventDefault();
-                const result = await runValidate(values || {} as Record<keyof T, any>);
+                const result = await runValidate(values || ({} as Record<keyof T, any>));
                 if (result.valid) {
-                    onValid(result.validated || {} as Record<keyof T, any>);
+                    onValid(result.validated || ({} as Record<keyof T, any>));
                 } else if (onInvalid) {
-                    onInvalid(result.errors || {} as Record<keyof T, string>);
+                    onInvalid(result.errors || ({} as Record<keyof T, string>));
                 }
             };
         },
-        [runValidate]
+        [runValidate],
     );
 
     const reset = useCallback(() => {
@@ -173,7 +177,7 @@ export function useValidator<T extends RawSchema>(schema: T) {
     }, []);
 
     return { errors, validated, validate: runValidate, handleSubmit, reset };
-};
+}
 
 /**
  * useForm hook: manages form values, touched state, errors and provides
@@ -199,7 +203,7 @@ export function useForm<T extends RawSchema>(
         initialValues?: Record<keyof T, any>;
         validateOnChange?: boolean;
         validateOnBlur?: boolean;
-    } = {}
+    } = {},
 ) {
     const {
         initialValues = {} as Record<keyof T, any>,
@@ -226,20 +230,23 @@ export function useForm<T extends RawSchema>(
             if (invalid.length) {
                 setErrors(Object.fromEntries(invalid));
                 setValidated({});
-                return { valid: false, errors: Object.fromEntries(invalid) } as ReactValidationResult<T>;
+                return {
+                    valid: false,
+                    errors: Object.fromEntries(invalid),
+                } as ReactValidationResult<T>;
             }
 
             const validatedObj = Object.fromEntries(
                 Object.entries(validatedMap).map(([field, { processedValue }]) => [
                     field,
                     processedValue,
-                ])
+                ]),
             );
             setErrors({});
             setValidated(validatedObj);
             return { valid: true, validated: validatedObj } as ReactValidationResult<T>;
         },
-        [parsedSchema]
+        [parsedSchema],
     );
 
     const setFieldValue = useCallback(
@@ -250,45 +257,51 @@ export function useForm<T extends RawSchema>(
             // update dirty flag for this field
             const initialVal = getAt(initialRef.current, name as string);
             const isDirty = !deepEqual(value, initialVal);
-            setDirty(prev => ({ ...prev, [name]: isDirty }));
+            setDirty((prev) => ({ ...prev, [name]: isDirty }));
             if (validateOnChange) {
                 await runValidate(next as Record<keyof T, any>);
             }
         },
-        [validateOnChange, runValidate, values]
+        [validateOnChange, runValidate, values],
     );
 
-    const unregister = useCallback((name: string) => {
-        const nextValues = { ...values } as Record<string, any>;
-        unsetAt(nextValues, name);
-        setValues(nextValues as Record<keyof T, any>);
+    const unregister = useCallback(
+        (name: string) => {
+            const nextValues = { ...values } as Record<string, any>;
+            unsetAt(nextValues, name);
+            setValues(nextValues as Record<keyof T, any>);
 
-        const nextErrors = { ...errors } as Partial<Record<keyof T, any>>;
-        unsetAt(nextErrors, name);
-        setErrors(nextErrors);
+            const nextErrors = { ...errors } as Partial<Record<keyof T, any>>;
+            unsetAt(nextErrors, name);
+            setErrors(nextErrors);
 
-        const nextValidated = { ...validated } as Record<string, any>;
-        unsetAt(nextValidated, name);
-        setValidated(nextValidated);
+            const nextValidated = { ...validated } as Record<string, any>;
+            unsetAt(nextValidated, name);
+            setValidated(nextValidated);
 
-        const nextTouched = { ...touched } as Record<string, boolean>;
-        unsetAt(nextTouched, name);
-        setTouched(nextTouched);
+            const nextTouched = { ...touched } as Record<string, boolean>;
+            unsetAt(nextTouched, name);
+            setTouched(nextTouched);
 
-        const nextDirty = { ...dirty } as Record<string, boolean>;
-        if (nextDirty[name]) delete nextDirty[name];
-        setDirty(nextDirty);
-    }, [values, errors, validated, touched, dirty]);
+            const nextDirty = { ...dirty } as Record<string, boolean>;
+            if (nextDirty[name]) delete nextDirty[name];
+            setDirty(nextDirty);
+        },
+        [values, errors, validated, touched, dirty],
+    );
 
-    const watch = useCallback((name?: string) => {
-        if (!name) return values as Record<string, any>;
-        return getAt(values, name as string);
-    }, [values]);
+    const watch = useCallback(
+        (name?: string) => {
+            if (!name) return values as Record<string, any>;
+            return getAt(values, name as string);
+        },
+        [values],
+    );
 
     const handleChange = useCallback(
         (eOrName: any, maybeValue?: any) => {
             // can be used as onChange handler (event) or as (name, value)
-            if (typeof eOrName === "string") {
+            if (typeof eOrName === 'string') {
                 setFieldValue(eOrName, maybeValue);
                 return;
             }
@@ -296,19 +309,18 @@ export function useForm<T extends RawSchema>(
             const target = e.target;
             const name = target?.name;
             if (!name) return;
-            let value: any =
-                target.type === "checkbox" ? target.checked : target.value;
+            let value: any = target.type === 'checkbox' ? target.checked : target.value;
             if (target.files) value = target.files;
             setFieldValue(name, value);
         },
-        [setFieldValue]
+        [setFieldValue],
     );
 
     const handleBlur = useCallback(
         async (eOrName?: any) => {
             let name: string | undefined;
             if (!eOrName) return;
-            if (typeof eOrName === "string") name = eOrName;
+            if (typeof eOrName === 'string') name = eOrName;
             else if ((eOrName as React.FocusEvent<any>).target)
                 name = (eOrName as React.FocusEvent<any>).target.name;
             if (!name) return;
@@ -316,12 +328,12 @@ export function useForm<T extends RawSchema>(
             // mark dirty based on current vs initial
             const curVal = getAt(values, name as string);
             const initialVal = getAt(initialRef.current, name as string);
-            setDirty(prev => ({ ...prev, [name as string]: !deepEqual(curVal, initialVal) }));
+            setDirty((prev) => ({ ...prev, [name as string]: !deepEqual(curVal, initialVal) }));
             if (validateOnBlur) {
                 await runValidate(values);
             }
         },
-        [validateOnBlur, runValidate, values]
+        [validateOnBlur, runValidate, values],
     );
 
     const register = useCallback(
@@ -329,21 +341,21 @@ export function useForm<T extends RawSchema>(
             const stringName = name as string;
             return {
                 name: stringName,
-                value: getAt(values, stringName) ?? "",
+                value: getAt(values, stringName) ?? '',
                 onChange: (e: any) => handleChange(e),
                 onBlur: (e: any) => handleBlur(e),
             };
         },
-        [values, handleChange, handleBlur]
+        [values, handleChange, handleBlur],
     );
 
     const handleSubmit = useCallback(
         (
             onValid: (validated: Record<keyof T, any>) => void,
-            onInvalid?: (errors: Record<keyof T, string>) => void
+            onInvalid?: (errors: Record<keyof T, string>) => void,
         ) => {
             return async (e?: React.FormEvent) => {
-                if (e && typeof (e as any).preventDefault === "function")
+                if (e && typeof (e as any).preventDefault === 'function')
                     (e as any).preventDefault();
                 const result = await runValidate(values);
                 if (result.valid) {
@@ -353,25 +365,19 @@ export function useForm<T extends RawSchema>(
                 }
             };
         },
-        [runValidate, values]
+        [runValidate, values],
     );
 
-    const validateForm = useCallback(
-        async () => runValidate(values),
-        [runValidate, values]
-    );
+    const validateForm = useCallback(async () => runValidate(values), [runValidate, values]);
 
-    const reset = useCallback(
-        (nextValues: Record<keyof T, any> = {} as Record<keyof T, any>) => {
-            setValues(nextValues);
-            setErrors({});
-            setValidated({});
-            setTouched({});
-            setDirty({});
-            if (nextValues && Object.keys(nextValues).length) initialRef.current = nextValues;
-        },
-        []
-    );
+    const reset = useCallback((nextValues: Record<keyof T, any> = {} as Record<keyof T, any>) => {
+        setValues(nextValues);
+        setErrors({});
+        setValidated({});
+        setTouched({});
+        setDirty({});
+        if (nextValues && Object.keys(nextValues).length) initialRef.current = nextValues;
+    }, []);
 
     const control = useMemo<Control<T>>(() => {
         return {
@@ -384,7 +390,7 @@ export function useForm<T extends RawSchema>(
                 const res = await runValidate(values);
                 if (n) {
                     const errs = (res as any).errors || {};
-                    return !Boolean((errs as Record<string, any>)[n as string]);
+                    return !(errs as Record<string, any>)[n as string];
                 }
                 return res.valid;
             },
@@ -452,7 +458,7 @@ export function useController<T extends RawSchema>(params: { name: keyof T; cont
         }
     };
 
-    const onBlur = (e?: any) => {
+    const onBlur = (_e?: any) => {
         if (control && typeof (control as any).handleBlur === 'function') {
             (control as any).handleBlur(name as string);
         } else if (control && typeof control.trigger === 'function') {
@@ -474,7 +480,6 @@ export function useController<T extends RawSchema>(params: { name: keyof T; cont
         },
     };
 }
-
 
 export default {
     validate,

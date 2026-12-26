@@ -115,7 +115,6 @@ describe('FieldRule', async () => {
         const rule = new FieldRule();
         const param = ['a', 'b'];
 
-        const none = { a: { name: 'a', value: '' }, b: { name: 'b', value: '' } } as any;
         const bad = await rule.validate('atLeastOne', '', param, {});
         expect(bad.valid).toBe(false);
         expect(bad.error).toBe('At least one of @{param} is required');
@@ -134,7 +133,11 @@ describe('FieldRule', async () => {
         const rule = new FieldRule();
         const param = ['a', 'b', 'c'];
 
-        const none = { a: { name: 'a', value: '' }, b: { name: 'b', value: '' }, c: { name: 'c', value: '' } } as any;
+        const none = {
+            a: { name: 'a', value: '' },
+            b: { name: 'b', value: '' },
+            c: { name: 'c', value: '' },
+        } as any;
         const badNone = await rule.validate('onlyOne', '', param, none);
         expect(badNone.valid).toBe(false);
 
@@ -142,7 +145,11 @@ describe('FieldRule', async () => {
         const ok = await rule.validate('onlyOne', '', param, one);
         expect(ok.valid).toBe(true);
 
-        const two = { a: { name: 'a', value: '1' }, b: { name: 'b', value: '2' }, c: { name: 'c', value: '' } } as any;
+        const two = {
+            a: { name: 'a', value: '1' },
+            b: { name: 'b', value: '2' },
+            c: { name: 'c', value: '' },
+        } as any;
         const badTwo = await rule.validate('onlyOne', '', param, two);
         expect(badTwo.valid).toBe(false);
         expect(badTwo.error).toBe('Exactly one of @{param} must be present');

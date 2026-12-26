@@ -26,8 +26,12 @@ describe('IntegerRule', async () => {
         expect((await rule.validate('max', '2', 3, {} as any)).valid).toBe(true);
         expect((await rule.validate('max', '4', 3, {} as any)).valid).toBe(false);
 
-        expect((await rule.validate('between', '5', { min: 4, max: 6 }, {} as any)).valid).toBe(true);
-        expect((await rule.validate('between', '7', { min: 4, max: 6 }, {} as any)).valid).toBe(false);
+        expect((await rule.validate('between', '5', { min: 4, max: 6 }, {} as any)).valid).toBe(
+            true,
+        );
+        expect((await rule.validate('between', '7', { min: 4, max: 6 }, {} as any)).valid).toBe(
+            false,
+        );
     });
 
     it('even and odd validators', async () => {

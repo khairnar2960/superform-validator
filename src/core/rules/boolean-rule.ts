@@ -1,8 +1,7 @@
-import { BaseRule } from "./base-rule.js";
-import { isBoolean } from "./core-rules.js";
+import { BaseRule } from './base-rule.js';
+import { isBoolean } from './core-rules.js';
 
 export class BooleanRule extends BaseRule {
-
     constructor() {
         super('boolean', {
             name: 'valid',
@@ -13,8 +12,8 @@ export class BooleanRule extends BaseRule {
                 {
                     callback: (value) => isBoolean(value),
                     message: '@{field} must be a valid boolean',
-                }
-            ]
+                },
+            ],
         });
     }
 }

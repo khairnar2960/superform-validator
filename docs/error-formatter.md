@@ -29,13 +29,12 @@ Supports nested object paths, array access, chained fallbacks, and powerful stri
 ### 📌 Basic Example
 
 ```ts
-const template =
-  "User @{user.name} has roles: @{user.roles} and lives in @{user.address.city}.";
+const template = 'User @{user.name} has roles: @{user.roles} and lives in @{user.address.city}.';
 const placeholders = {
   user: {
-    name: "John",
-    roles: ["Admin", "Editor"],
-    address: { city: "Mumbai" },
+    name: 'John',
+    roles: ['Admin', 'Editor'],
+    address: { city: 'Mumbai' },
   },
 };
 
@@ -55,8 +54,8 @@ const template =
   "Welcome @{user.name || user.username | upper || 'Guest'}! You have @{user.notifications.length || 0} new messages.";
 const placeholders = {
   user: {
-    username: "johndoe",
-    notifications: ["Ping!", "Alert!"],
+    username: 'johndoe',
+    notifications: ['Ping!', 'Alert!'],
     // name is missing
   },
 };
@@ -71,9 +70,9 @@ console.log(message);
 ### 📌 String Modifiers in Action
 
 ```ts
-const template = "Hello, @{user.name | trim | capitalize}!";
+const template = 'Hello, @{user.name | trim | capitalize}!';
 const placeholders = {
-  user: { name: "   sameer" },
+  user: { name: '   sameer' },
 };
 
 const message = ErrorFormatter.format(template, placeholders);

@@ -7,7 +7,7 @@ import {
     toSnakeCase,
     toTitleCase,
     ucFirst,
-    toCapitalize
+    toCapitalize,
 } from '../../src/utils/case';
 
 describe('string case utils', () => {

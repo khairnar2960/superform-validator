@@ -1,8 +1,8 @@
-import type { ValidationResponse } from "../core/validator-engine.js";
+import type { ValidationResponse } from '../core/validator-engine.js';
 
 export function collectErrors(
     results: Record<string, ValidationResponse>,
-    parentPath = ''
+    parentPath = '',
 ): Record<string, any> {
     const errors: Record<string, any> = {};
 

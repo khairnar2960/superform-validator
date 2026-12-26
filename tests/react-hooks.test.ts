@@ -12,7 +12,7 @@ describe('React middleware hooks', () => {
         expect(res1.valid).toBe(false);
         expect(res1.errors).toBeTruthy();
 
-        const res3 = await validate({ name: { require: true, noEmpty: true }}, { name: '' });
+        const res3 = await validate({ name: { require: true, noEmpty: true } }, { name: '' });
         expect(res3.valid).toBe(false);
         expect(res3.errors).toBeTruthy();
 
@@ -62,7 +62,10 @@ describe('React middleware hooks', () => {
 
         function Tester() {
             const form = useForm(schema, { initialValues: { user: { email: '' } } });
-            const controller = useController({ name: 'user.email' as any, control: form.control as any });
+            const controller = useController({
+                name: 'user.email' as any,
+                control: form.control as any,
+            });
             useEffect(() => {
                 exposed = { form, controller };
             }, [form, controller]);
@@ -75,7 +78,9 @@ describe('React middleware hooks', () => {
 
         // simulate change via controller.field.onChange with event
         await act(async () => {
-            controller.field.onChange({ target: { type: 'text', name: 'user.email', value: 'not-an-email' } });
+            controller.field.onChange({
+                target: { type: 'text', name: 'user.email', value: 'not-an-email' },
+            });
             // small delay to let state update
         });
 

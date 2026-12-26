@@ -1,207 +1,202 @@
-import { BaseRule } from "./base-rule.js";
-import { isEmpty, isObject, isTypeOf } from "./core-rules.js";
+import { BaseRule } from './base-rule.js';
+import { isEmpty, isObject, isTypeOf } from './core-rules.js';
 
 export class ObjectRule extends BaseRule {
     constructor() {
-        super("object", {
-            name: "valid",
-            paramType: "none",
-            argumentType: "any",
-            aliases: ["object"],
+        super('object', {
+            name: 'valid',
+            paramType: 'none',
+            argumentType: 'any',
+            aliases: ['object'],
             validators: [
                 {
                     callback: (value: any) => isObject(value),
-                    message: "@{field} must be a valid object",
+                    message: '@{field} must be a valid object',
                 },
             ],
         });
         this.registerFunction({
-            name: "notEmpty",
-            paramType: "none",
-            argumentType: "any",
-            aliases: ["notEmptyObject"],
+            name: 'notEmpty',
+            paramType: 'none',
+            argumentType: 'any',
+            aliases: ['notEmptyObject'],
             validators: [
                 {
                     callback: (value: any) => isObject(value) && !isEmpty(value),
-                    message: "@{field} cannot be empty object",
+                    message: '@{field} cannot be empty object',
                 },
             ],
         });
         this.registerFunction({
-            name: "includes",
-            paramType: "single",
-            argumentType: "string",
-            aliases: ["objectIncludes", "objectContains"],
+            name: 'includes',
+            paramType: 'single',
+            argumentType: 'string',
+            aliases: ['objectIncludes', 'objectContains'],
             validators: [
                 {
                     callback: (value: any, param) =>
                         isObject(value) && Object.prototype.hasOwnProperty.call(value, param),
-                    message: "@{field} must include @{param}",
+                    message: '@{field} must include @{param}',
                 },
             ],
         });
         this.registerFunction({
-            name: "excludes",
-            paramType: "single",
-            argumentType: "string",
-            aliases: ["objectExcludes", "objectNotContains"],
+            name: 'excludes',
+            paramType: 'single',
+            argumentType: 'string',
+            aliases: ['objectExcludes', 'objectNotContains'],
             validators: [
                 {
                     callback: (value: any, param) =>
                         isObject(value) && !Object.prototype.hasOwnProperty.call(value, param),
-                    message: "@{field} must not include @{param}",
+                    message: '@{field} must not include @{param}',
                 },
             ],
         });
         this.registerFunction({
-            name: "hasKeys",
-            paramType: "list",
-            argumentType: "string",
-            aliases: ["objectHasKeys"],
+            name: 'hasKeys',
+            paramType: 'list',
+            argumentType: 'string',
+            aliases: ['objectHasKeys'],
             validators: [
                 {
                     callback: (value: any, param: string[]) =>
                         isObject(value) &&
                         param.every((k) => Object.prototype.hasOwnProperty.call(value, k)),
-                    message: "@{field} must contain keys: @{param}",
+                    message: '@{field} must contain keys: @{param}',
                 },
             ],
         });
         this.registerFunction({
-            name: "hasAnyKey",
-            paramType: "list",
-            argumentType: "string",
-            aliases: ["objectHasAnyKey"],
+            name: 'hasAnyKey',
+            paramType: 'list',
+            argumentType: 'string',
+            aliases: ['objectHasAnyKey'],
             validators: [
                 {
                     callback: (value: any, param: string[]) =>
-                        isObject(value) &&
-                        param.some((k) => Object.keys(value).includes(k)),
-                    message: "@{field} must contain at least one of: @{param}",
+                        isObject(value) && param.some((k) => Object.keys(value).includes(k)),
+                    message: '@{field} must contain at least one of: @{param}',
                 },
             ],
         });
         this.registerFunction({
-            name: "onlyKeys",
-            paramType: "list",
-            argumentType: "string",
-            aliases: ["objectOnlyKeys"],
+            name: 'onlyKeys',
+            paramType: 'list',
+            argumentType: 'string',
+            aliases: ['objectOnlyKeys'],
             validators: [
                 {
                     callback: (value: any, param: string[]) =>
-                        isObject(value) &&
-                        Object.keys(value).every((k) => param.includes(k)),
-                    message: "@{field} contains invalid keys",
+                        isObject(value) && Object.keys(value).every((k) => param.includes(k)),
+                    message: '@{field} contains invalid keys',
                 },
             ],
         });
         this.registerFunction({
-            name: "minKeys",
-            paramType: "single",
-            argumentType: "integer",
-            aliases: ["objectMinKeys"],
+            name: 'minKeys',
+            paramType: 'single',
+            argumentType: 'integer',
+            aliases: ['objectMinKeys'],
             validators: [
                 {
                     callback: (value: any, param: number) =>
                         isObject(value) && Object.keys(value).length >= param,
-                    message: "@{field} must have at least @{param} keys",
+                    message: '@{field} must have at least @{param} keys',
                 },
             ],
         });
         this.registerFunction({
-            name: "maxKeys",
-            paramType: "single",
-            argumentType: "integer",
-            aliases: ["objectMaxKeys"],
+            name: 'maxKeys',
+            paramType: 'single',
+            argumentType: 'integer',
+            aliases: ['objectMaxKeys'],
             validators: [
                 {
                     callback: (value: any, param: number) =>
                         isObject(value) && Object.keys(value).length <= param,
-                    message: "@{field} must not exceed @{param} keys",
+                    message: '@{field} must not exceed @{param} keys',
                 },
             ],
         });
         this.registerFunction({
-            name: "exactKeys",
-            paramType: "single",
-            argumentType: "integer",
-            aliases: ["objectExactKeys"],
+            name: 'exactKeys',
+            paramType: 'single',
+            argumentType: 'integer',
+            aliases: ['objectExactKeys'],
             validators: [
                 {
                     callback: (value: any, param: number) =>
                         isObject(value) && Object.keys(value).length === param,
-                    message: "@{field} must contain exactly @{param} keys",
+                    message: '@{field} must contain exactly @{param} keys',
                 },
             ],
         });
         this.registerFunction({
-            name: "allValuesType",
-            paramType: "single",
-            argumentType: "string",
-            aliases: ["objectValuesType"],
+            name: 'allValuesType',
+            paramType: 'single',
+            argumentType: 'string',
+            aliases: ['objectValuesType'],
             validators: [
                 {
                     callback: (value: any, param) =>
-                        isObject(value) &&
-                        Object.values(value).every((v) => isTypeOf(v, param)),
-                    message: "@{field} values must be of type @{param}",
+                        isObject(value) && Object.values(value).every((v) => isTypeOf(v, param)),
+                    message: '@{field} values must be of type @{param}',
                 },
             ],
         });
         this.registerFunction({
-            name: "noNullValues",
-            paramType: "none",
-            argumentType: "any",
-            aliases: ["objectNoNull"],
+            name: 'noNullValues',
+            paramType: 'none',
+            argumentType: 'any',
+            aliases: ['objectNoNull'],
             validators: [
                 {
                     callback: (value: any) =>
                         isObject(value) && Object.values(value).every((v) => v !== null),
-                    message: "@{field} must not contain null values",
+                    message: '@{field} must not contain null values',
                 },
             ],
         });
         this.registerFunction({
-            name: "noUndefinedValues",
-            paramType: "none",
-            argumentType: "any",
-            aliases: ["objectNoUndefined"],
+            name: 'noUndefinedValues',
+            paramType: 'none',
+            argumentType: 'any',
+            aliases: ['objectNoUndefined'],
             validators: [
                 {
                     callback: (value: any) =>
-                        isObject(value) &&
-                        Object.values(value).every((v) => v !== undefined),
-                    message: "@{field} must not contain undefined values",
+                        isObject(value) && Object.values(value).every((v) => v !== undefined),
+                    message: '@{field} must not contain undefined values',
                 },
             ],
         });
         this.registerFunction({
-            name: "deepIncludes",
-            paramType: "single",
-            argumentType: "string",
-            aliases: ["objectDeepIncludes"],
+            name: 'deepIncludes',
+            paramType: 'single',
+            argumentType: 'string',
+            aliases: ['objectDeepIncludes'],
             validators: [
                 {
                     callback: (value: any, param: string) => {
                         if (!isObject(value)) return false;
-                        return (
-                            param.split(".").reduce((o, k) => o?.[k], value) !== undefined
-                        );
+                        return param.split('.').reduce((o, k) => o?.[k], value) !== undefined;
                     },
-                    message: "@{field} must include nested key @{param}",
+                    message: '@{field} must include nested key @{param}',
                 },
             ],
         });
         this.registerFunction({
-            name: "isPlain",
-            paramType: "none",
-            argumentType: "any",
-            aliases: ["plainObject"],
+            name: 'isPlain',
+            paramType: 'none',
+            argumentType: 'any',
+            aliases: ['plainObject'],
             validators: [
                 {
                     callback: (value: any) =>
-                        isObject(value) && Object.prototype.toString.call(value) === "[object Object]",
-                    message: "@{field} must be a plain object",
+                        isObject(value) &&
+                        Object.prototype.toString.call(value) === '[object Object]',
+                    message: '@{field} must be a plain object',
                 },
             ],
         });

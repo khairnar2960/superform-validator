@@ -13,11 +13,10 @@ import {
     isTypeOf,
     isArrayOf,
     isLatitude,
-    isLongitude
+    isLongitude,
 } from '../../src/core/rules/core-rules';
 
 describe('core-rules helpers', () => {
-
     it('isString returns true for strings and false otherwise', () => {
         expect(isString('hello')).toBe(true);
         expect(isString('')).toBe(true);
