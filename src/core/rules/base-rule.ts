@@ -31,35 +31,35 @@ export type ArgumentDataType =
 
 export interface Field {
     name: string;
-    value: any;
+    value: unknown;
 }
 
-export type callback = (
-    value: any,
-    param: any,
+export type callback<TValue = unknown, TParam = unknown> = (
+    value: TValue,
+    param: TParam,
     fields: Record<string, Field>,
 ) => Promise<boolean> | boolean;
 
-export interface ValidationStep {
-    callback?: callback | undefined;
+export interface ValidationStep<TValue = unknown, TParam = unknown> {
+    callback?: callback<TValue, TParam> | undefined;
     pattern?: RegExp | undefined;
     message: string;
 }
 
-export interface RuleFunctionSchema {
+export interface RuleFunctionSchema<TValue = unknown, TParam = unknown> {
     name: string;
     paramType: ParamType;
     argumentType: ArgumentDataType | ArgumentDataType[];
     aliases: string[];
-    validators: ValidationStep[];
+    validators: ValidationStep<TValue, TParam>[];
     desc?: string;
 }
 
 export interface ValidationResponse {
     valid: boolean;
     function: string;
-    value: any;
-    param?: any;
+    value: unknown;
+    param?: unknown;
     error?: string;
 }
 export interface Signature {
@@ -98,8 +98,8 @@ export class RuleFunction {
      * @returns {Promise<ValidationResponse>}
      */
     async validate(
-        value: any,
-        param: any,
+        value: unknown,
+        param: unknown,
         fields: Record<string, Field>,
     ): Promise<ValidationResponse> {
         const response: ValidationResponse = { valid: true, function: this.name, value, param };
@@ -112,7 +112,7 @@ export class RuleFunction {
                     response.error = validator.message;
                     return response;
                 }
-            } else if (validator.pattern && !validator.pattern.test(value)) {
+            } else if (validator.pattern && !validator.pattern.test(String(value))) {
                 response.valid = false;
                 response.error = validator.message;
                 return response;
@@ -142,8 +142,13 @@ export class BaseRule {
      * @param {RuleFunctionSchema} ruleFunction Rule function definition
      * @returns {this}
      */
-    registerFunction(ruleFunction: RuleFunctionSchema): this {
-        this.functions.set(ruleFunction.name, new RuleFunction(ruleFunction));
+    registerFunction<TValue = unknown, TParam = unknown>(
+        ruleFunction: RuleFunctionSchema<TValue, TParam>,
+    ): this {
+        this.functions.set(
+            ruleFunction.name,
+            new RuleFunction(ruleFunction as unknown as RuleFunctionSchema),
+        );
         return this;
     }
 
@@ -169,8 +174,8 @@ export class BaseRule {
      */
     async validate(
         functionName: string,
-        value: any,
-        param: any,
+        value: unknown,
+        param: unknown,
         fields: Record<string, Field>,
     ): Promise<ValidationResponse> {
         let func = this.functions.get(functionName);

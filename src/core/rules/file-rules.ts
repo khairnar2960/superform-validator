@@ -10,10 +10,10 @@ export class FileRule extends BaseRule {
             aliases: ['file'],
             validators: [
                 {
-                    callback: (value: any) =>
+                    callback: (value: unknown) =>
                         !isEmpty(value) &&
                         isArray(value) &&
-                        value.every((file: any) => {
+                        value.every((file: unknown) => {
                             return (
                                 isObject(file) &&
                                 ['file', 'name', 'size', 'type', 'extension'].every(
@@ -33,7 +33,8 @@ export class FileRule extends BaseRule {
             aliases: ['minFiles'],
             validators: [
                 {
-                    callback: (value, param) => Array.from(value || []).length >= param,
+                    callback: (value, param: number) =>
+                        (isArray(value) ? value.length : 0) >= param,
                     message: '@{field} must have at least @{param} files',
                 },
             ],
@@ -45,7 +46,8 @@ export class FileRule extends BaseRule {
             aliases: ['maxFiles'],
             validators: [
                 {
-                    callback: (value, param) => Array.from(value || []).length <= param,
+                    callback: (value, param: number) =>
+                        (isArray(value) ? value.length : 0) <= param,
                     message: '@{field} can have maximum @{param} files',
                 },
             ],
@@ -57,11 +59,11 @@ export class FileRule extends BaseRule {
             aliases: ['minFileSize'],
             validators: [
                 {
-                    callback: (value, param) =>
-                        (Array.from(value || []) as Record<string, any>[]).reduce(
-                            (total, file) => total + (file?.size || 0),
-                            0,
-                        ) >= param.bytes,
+                    callback: (value: unknown, param: { bytes: number }) =>
+                        (
+                            Array.from(isArray(value) ? value : []) as Record<string, unknown>[]
+                        ).reduce((total, file) => total + (Number(file?.size) || 0), 0) >=
+                        param.bytes,
                     message: '@{field} must be larger than @{param.raw}',
                 },
             ],
@@ -73,11 +75,11 @@ export class FileRule extends BaseRule {
             aliases: ['maxFileSize'],
             validators: [
                 {
-                    callback: (value, param) =>
-                        (Array.from(value || []) as Record<string, any>[]).reduce(
-                            (total, file) => total + (file?.size || 0),
-                            0,
-                        ) <= param.bytes,
+                    callback: (value: unknown, param: { bytes: number }) =>
+                        (
+                            Array.from(isArray(value) ? value : []) as Record<string, unknown>[]
+                        ).reduce((total, file) => total + (Number(file?.size) || 0), 0) <=
+                        param.bytes,
                     message: '@{field} must be smaller than @{param.raw}',
                 },
             ],
@@ -89,11 +91,11 @@ export class FileRule extends BaseRule {
             aliases: ['fileAccepts'],
             validators: [
                 {
-                    callback: (value: Record<string, any>[], param: string[]) => {
+                    callback: (value: Record<string, unknown>[], param: string[]) => {
                         return value.every((file) => {
                             return (
-                                param.includes(file?.extension || '') ||
-                                param.includes(file?.type || '')
+                                param.includes(String(file?.extension || '')) ||
+                                param.includes(String(file?.type || ''))
                             );
                         });
                     },
@@ -108,11 +110,11 @@ export class FileRule extends BaseRule {
             aliases: ['fileNotAccepts'],
             validators: [
                 {
-                    callback: (value: Record<string, any>[], param: string[]) => {
+                    callback: (value: Record<string, unknown>[], param: string[]) => {
                         return !value.some((file) => {
                             return (
-                                param.includes(file?.extension || '') ||
-                                param.includes(file?.type || '')
+                                param.includes(String(file?.extension || '')) ||
+                                param.includes(String(file?.type || ''))
                             );
                         });
                     },
@@ -127,7 +129,7 @@ export class FileRule extends BaseRule {
             aliases: ['fileImageOnly'],
             validators: [
                 {
-                    callback: (value: Record<string, any>[]) => {
+                    callback: (value: Record<string, unknown>[]) => {
                         return value.every((file) => {
                             return String(file?.type || '').startsWith('image/');
                         });
@@ -143,7 +145,7 @@ export class FileRule extends BaseRule {
             aliases: ['fileVideoOnly'],
             validators: [
                 {
-                    callback: (value: Record<string, any>[]) => {
+                    callback: (value: Record<string, unknown>[]) => {
                         return value.every((file) => {
                             return String(file?.type || '').startsWith('video/');
                         });
@@ -159,7 +161,7 @@ export class FileRule extends BaseRule {
             aliases: ['fileAudioOnly'],
             validators: [
                 {
-                    callback: (value: Record<string, any>[]) => {
+                    callback: (value: Record<string, unknown>[]) => {
                         return value.every((file) => {
                             return String(file?.type || '').startsWith('audio/');
                         });

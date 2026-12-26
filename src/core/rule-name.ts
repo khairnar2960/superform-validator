@@ -40,6 +40,8 @@ export interface SchemaRuleNames {
 	numBetween?: readonly [number, number];
 	'number::multipleOf'?: number;
 	numMultipleOf?: number;
+	'number::finite'?: boolean;
+	finiteNumber?: boolean;
 	'integer::valid'?: boolean;
 	integer?: boolean;
 	int?: boolean;
@@ -69,6 +71,8 @@ export interface SchemaRuleNames {
 	lt?: number;
 	'integer::lte'?: number;
 	lte?: number;
+	'integer::safe'?: boolean;
+	safeInt?: boolean;
 	'float::valid'?: boolean;
 	float?: boolean;
 	double?: boolean;
@@ -166,6 +170,24 @@ export interface SchemaRuleNames {
 	ipv6?: boolean;
 	'string::uuid'?: boolean;
 	uuid?: boolean;
+	'string::ulid'?: boolean;
+	ulid?: boolean;
+	'string::cuid2'?: boolean;
+	cuid2?: boolean;
+	'string::nanoid'?: boolean;
+	nanoid?: boolean;
+	'string::base64'?: boolean;
+	base64?: boolean;
+	'string::jwt'?: boolean;
+	jwt?: boolean;
+	'string::hex'?: boolean;
+	hex?: boolean;
+	'string::hexColor'?: boolean;
+	hexColor?: boolean;
+	'string::creditCard'?: boolean;
+	creditCard?: boolean;
+	'string::e164'?: boolean;
+	e164?: boolean;
 	'string::noSpace'?: boolean;
 	noSpace?: boolean;
 	'string::noEmoji'?: boolean;
@@ -181,6 +203,12 @@ export interface SchemaRuleNames {
 	'boolean::valid'?: boolean;
 	boolean?: boolean;
 	bool?: boolean;
+	'boolean::strict'?: boolean;
+	strictBool?: boolean;
+	'boolean::truthy'?: boolean;
+	truthy?: boolean;
+	'boolean::falsy'?: boolean;
+	falsy?: boolean;
 	'date::valid'?: boolean;
 	date?: boolean;
 	'date::before'?: string;
@@ -197,6 +225,8 @@ export interface SchemaRuleNames {
 	datePast?: boolean;
 	'date::future'?: boolean;
 	dateFuture?: boolean;
+	'date::iso'?: boolean;
+	isoDate?: boolean;
 	'time::valid'?: boolean;
 	time?: boolean;
 	'time::before'?: string;
@@ -221,6 +251,8 @@ export interface SchemaRuleNames {
 	datetimePast?: boolean;
 	'datetime::future'?: boolean;
 	datetimeFuture?: boolean;
+	'datetime::iso'?: boolean;
+	isoDateTime?: boolean;
 	'file::valid'?: boolean;
 	file?: boolean;
 	'file::minFiles'?: number;
@@ -381,7 +413,7 @@ export type RuleName<K = keyof SchemaRuleNames> = K;
 
 export type SchemaField = SchemaRuleNames & {
 	optional?: boolean;
-	default?: any;
+	default?: unknown;
 	custom?: ValidationStep;
 	schema?: Record<string, SchemaField | string>;
 	arrayOfSchema?: Record<string, SchemaField | string>;

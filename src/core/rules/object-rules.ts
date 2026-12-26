@@ -1,5 +1,6 @@
+import { getAt } from '../../utils/path.js';
 import { BaseRule } from './base-rule.js';
-import { isEmpty, isObject, isTypeOf } from './core-rules.js';
+import { isEmpty, isObject, isTypeOf, type TypeOfArray } from './core-rules.js';
 
 export class ObjectRule extends BaseRule {
     constructor() {
@@ -10,7 +11,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['object'],
             validators: [
                 {
-                    callback: (value: any) => isObject(value),
+                    callback: (value: unknown) => isObject(value),
                     message: '@{field} must be a valid object',
                 },
             ],
@@ -22,7 +23,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['notEmptyObject'],
             validators: [
                 {
-                    callback: (value: any) => isObject(value) && !isEmpty(value),
+                    callback: (value: unknown) => isObject(value) && !isEmpty(value),
                     message: '@{field} cannot be empty object',
                 },
             ],
@@ -34,7 +35,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectIncludes', 'objectContains'],
             validators: [
                 {
-                    callback: (value: any, param) =>
+                    callback: (value: unknown, param: string) =>
                         isObject(value) && Object.prototype.hasOwnProperty.call(value, param),
                     message: '@{field} must include @{param}',
                 },
@@ -47,7 +48,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectExcludes', 'objectNotContains'],
             validators: [
                 {
-                    callback: (value: any, param) =>
+                    callback: (value: unknown, param: string) =>
                         isObject(value) && !Object.prototype.hasOwnProperty.call(value, param),
                     message: '@{field} must not include @{param}',
                 },
@@ -60,7 +61,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectHasKeys'],
             validators: [
                 {
-                    callback: (value: any, param: string[]) =>
+                    callback: (value: unknown, param: string[]) =>
                         isObject(value) &&
                         param.every((k) => Object.prototype.hasOwnProperty.call(value, k)),
                     message: '@{field} must contain keys: @{param}',
@@ -74,7 +75,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectHasAnyKey'],
             validators: [
                 {
-                    callback: (value: any, param: string[]) =>
+                    callback: (value: unknown, param: string[]) =>
                         isObject(value) && param.some((k) => Object.keys(value).includes(k)),
                     message: '@{field} must contain at least one of: @{param}',
                 },
@@ -87,7 +88,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectOnlyKeys'],
             validators: [
                 {
-                    callback: (value: any, param: string[]) =>
+                    callback: (value: unknown, param: string[]) =>
                         isObject(value) && Object.keys(value).every((k) => param.includes(k)),
                     message: '@{field} contains invalid keys',
                 },
@@ -100,7 +101,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectMinKeys'],
             validators: [
                 {
-                    callback: (value: any, param: number) =>
+                    callback: (value: unknown, param: number) =>
                         isObject(value) && Object.keys(value).length >= param,
                     message: '@{field} must have at least @{param} keys',
                 },
@@ -113,7 +114,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectMaxKeys'],
             validators: [
                 {
-                    callback: (value: any, param: number) =>
+                    callback: (value: unknown, param: number) =>
                         isObject(value) && Object.keys(value).length <= param,
                     message: '@{field} must not exceed @{param} keys',
                 },
@@ -126,7 +127,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectExactKeys'],
             validators: [
                 {
-                    callback: (value: any, param: number) =>
+                    callback: (value: unknown, param: number) =>
                         isObject(value) && Object.keys(value).length === param,
                     message: '@{field} must contain exactly @{param} keys',
                 },
@@ -139,7 +140,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectValuesType'],
             validators: [
                 {
-                    callback: (value: any, param) =>
+                    callback: (value: unknown, param: TypeOfArray) =>
                         isObject(value) && Object.values(value).every((v) => isTypeOf(v, param)),
                     message: '@{field} values must be of type @{param}',
                 },
@@ -152,7 +153,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectNoNull'],
             validators: [
                 {
-                    callback: (value: any) =>
+                    callback: (value: unknown) =>
                         isObject(value) && Object.values(value).every((v) => v !== null),
                     message: '@{field} must not contain null values',
                 },
@@ -165,7 +166,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectNoUndefined'],
             validators: [
                 {
-                    callback: (value: any) =>
+                    callback: (value: unknown) =>
                         isObject(value) && Object.values(value).every((v) => v !== undefined),
                     message: '@{field} must not contain undefined values',
                 },
@@ -178,9 +179,9 @@ export class ObjectRule extends BaseRule {
             aliases: ['objectDeepIncludes'],
             validators: [
                 {
-                    callback: (value: any, param: string) => {
+                    callback: (value: unknown, param: string) => {
                         if (!isObject(value)) return false;
-                        return param.split('.').reduce((o, k) => o?.[k], value) !== undefined;
+                        return getAt(value, param) !== undefined;
                     },
                     message: '@{field} must include nested key @{param}',
                 },
@@ -193,7 +194,7 @@ export class ObjectRule extends BaseRule {
             aliases: ['plainObject'],
             validators: [
                 {
-                    callback: (value: any) =>
+                    callback: (value: unknown) =>
                         isObject(value) &&
                         Object.prototype.toString.call(value) === '[object Object]',
                     message: '@{field} must be a plain object',

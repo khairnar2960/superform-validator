@@ -22,7 +22,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['positiveInt'],
             validators: [
                 {
-                    callback: (value) => parseInt(value) >= 0,
+                    callback: (value) => parseInt(String(value), 10) >= 0,
                     message: '@{field} must be a positive integer',
                 },
             ],
@@ -35,13 +35,12 @@ export class IntegerRule extends BaseRule {
             aliases: ['negativeInt'],
             validators: [
                 {
-                    callback: (value) => parseInt(value) < 0,
+                    callback: (value) => parseInt(String(value), 10) < 0,
                     message: '@{field} must be a negative integer',
                 },
             ],
         });
 
-        // Register functions
         this.registerFunction({
             name: 'min',
             paramType: 'single',
@@ -49,7 +48,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['minInt'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) >= param,
+                    callback: (value, param: number) => parseInt(String(value), 10) >= param,
                     message: '@{field} must be at least @{param}',
                 },
             ],
@@ -62,7 +61,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['maxInt'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) <= param,
+                    callback: (value, param: number) => parseInt(String(value), 10) <= param,
                     message: '@{field} must be at most @{param}',
                 },
             ],
@@ -75,8 +74,10 @@ export class IntegerRule extends BaseRule {
             aliases: ['intBetween'],
             validators: [
                 {
-                    callback: (value, param) =>
-                        parseInt(value) >= param.min && parseInt(value) <= param.max,
+                    callback: (value, param: { min: number; max: number }) => {
+                        const num = parseInt(String(value), 10);
+                        return num >= param.min && num <= param.max;
+                    },
                     message: '@{field} must be between @{param.min} and @{param.max}',
                 },
             ],
@@ -89,7 +90,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['evenInt'],
             validators: [
                 {
-                    callback: (value) => parseInt(value) % 2 === 0,
+                    callback: (value) => parseInt(String(value), 10) % 2 === 0,
                     message: '@{field} must be an even integer',
                 },
             ],
@@ -102,7 +103,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['oddInt'],
             validators: [
                 {
-                    callback: (value) => parseInt(value) % 2 !== 0,
+                    callback: (value) => parseInt(String(value), 10) % 2 !== 0,
                     message: '@{field} must be an odd integer',
                 },
             ],
@@ -115,7 +116,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['intEquals'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) === param,
+                    callback: (value, param: number) => parseInt(String(value), 10) === param,
                     message: '@{field} must be equal to @{param}',
                 },
             ],
@@ -128,7 +129,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['intNotEquals'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) !== param,
+                    callback: (value, param: number) => parseInt(String(value), 10) !== param,
                     message: '@{field} must not be equal to @{param}',
                 },
             ],
@@ -141,7 +142,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['gt'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) > param,
+                    callback: (value, param: number) => parseInt(String(value), 10) > param,
                     message: '@{field} must be greater than @{param}',
                 },
             ],
@@ -154,7 +155,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['gte'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) >= param,
+                    callback: (value, param: number) => parseInt(String(value), 10) >= param,
                     message: '@{field} must be greater than or equal to @{param}',
                 },
             ],
@@ -167,7 +168,7 @@ export class IntegerRule extends BaseRule {
             aliases: ['lt'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) < param,
+                    callback: (value, param: number) => parseInt(String(value), 10) < param,
                     message: '@{field} must be less than @{param}',
                 },
             ],
@@ -180,8 +181,22 @@ export class IntegerRule extends BaseRule {
             aliases: ['lte'],
             validators: [
                 {
-                    callback: (value, param) => parseInt(value) <= param,
+                    callback: (value, param: number) => parseInt(String(value), 10) <= param,
                     message: '@{field} must be less than or equal to @{param}',
+                },
+            ],
+        });
+
+        this.registerFunction({
+            name: 'safe',
+            paramType: 'none',
+            argumentType: 'integer',
+            aliases: ['safeInt'],
+            validators: [
+                {
+                    callback: (value) =>
+                        /^[+-]?[0-9]+$/.test(String(value)) && Number.isSafeInteger(Number(value)),
+                    message: '@{field} must be a safe integer',
                 },
             ],
         });

@@ -10,7 +10,7 @@ export class FieldRule extends BaseRule {
             aliases: ['require'],
             validators: [
                 {
-                    callback: (value: any) => !isUndefined(value),
+                    callback: (value: unknown) => !isUndefined(value),
                     message: '@{field} is required',
                 },
             ],
@@ -22,7 +22,11 @@ export class FieldRule extends BaseRule {
             aliases: ['requireIf'],
             validators: [
                 {
-                    callback: (value, param, fields: Record<string, Field>) => {
+                    callback: (
+                        value,
+                        param: { field: string; value: unknown },
+                        fields: Record<string, Field>,
+                    ) => {
                         const target = fields[param.field] || null;
                         return !(target && target.value === param.value && isUndefined(value));
                     },
@@ -73,7 +77,11 @@ export class FieldRule extends BaseRule {
             aliases: ['requireUnless'],
             validators: [
                 {
-                    callback: (value, param, fields: Record<string, Field>) => {
+                    callback: (
+                        value,
+                        param: { field: string; value: unknown },
+                        fields: Record<string, Field>,
+                    ) => {
                         const target = fields[param.field] || null;
                         return !(target && target.value !== param.value && isUndefined(value));
                     },
@@ -126,12 +134,12 @@ export class FieldRule extends BaseRule {
             aliases: ['match'],
             validators: [
                 {
-                    callback: (value, param, fields: Record<string, Field>) =>
+                    callback: (_value, param: string, fields: Record<string, Field>) =>
                         !isUndefined(fields[param]),
                     message: 'Matching field @{param} not found',
                 },
                 {
-                    callback: (value, param, fields: Record<string, Field>) =>
+                    callback: (value, param: string, fields: Record<string, Field>) =>
                         fields[param].value === value,
                     message: '@{field} not matched with @{param}',
                 },

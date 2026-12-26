@@ -1,10 +1,6 @@
 import { BaseRule } from './base-rule.js';
 import { isLatitude, isLongitude } from './core-rules.js';
 
-// Float: Typically provides around 7 decimal digits of precision.
-// Double: Offers higher precision, usually around 15-16 decimal digits.
-// Decimal: Provides the highest precision among the three, often with a larger number of decimal places
-
 export class FloatRule extends BaseRule {
     constructor() {
         super('float', {
@@ -16,7 +12,7 @@ export class FloatRule extends BaseRule {
                 {
                     callback: (value) =>
                         /^([+-]?([0-9]+[.][0-9]+))$/.test(String(value)) &&
-                        !isNaN(parseFloat(value)),
+                        !isNaN(parseFloat(String(value))),
                     message: '@{field} must be a valid decimal number',
                 },
             ],
@@ -29,7 +25,7 @@ export class FloatRule extends BaseRule {
             aliases: ['positiveFloat'],
             validators: [
                 {
-                    callback: (value) => parseFloat(value) >= 0,
+                    callback: (value) => parseFloat(String(value)) >= 0,
                     message: '@{field} must be a positive decimal number',
                 },
             ],
@@ -42,13 +38,12 @@ export class FloatRule extends BaseRule {
             aliases: ['negativeFloat'],
             validators: [
                 {
-                    callback: (value) => parseFloat(value) < 0,
+                    callback: (value) => parseFloat(String(value)) < 0,
                     message: '@{field} must be a negative decimal number',
                 },
             ],
         });
 
-        // Register functions
         this.registerFunction({
             name: 'min',
             paramType: 'single',
@@ -56,7 +51,7 @@ export class FloatRule extends BaseRule {
             aliases: ['minFloat'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) >= param,
+                    callback: (value, param: number) => parseFloat(String(value)) >= param,
                     message: '@{field} must be at least @{param}',
                 },
             ],
@@ -69,7 +64,7 @@ export class FloatRule extends BaseRule {
             aliases: ['maxFloat'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) <= param,
+                    callback: (value, param: number) => parseFloat(String(value)) <= param,
                     message: '@{field} must be at most @{param}',
                 },
             ],
@@ -82,8 +77,10 @@ export class FloatRule extends BaseRule {
             aliases: ['floatBetween'],
             validators: [
                 {
-                    callback: (value, param) =>
-                        parseFloat(value) >= param.min && parseFloat(value) <= param.max,
+                    callback: (value, param: { min: number; max: number }) => {
+                        const num = parseFloat(String(value));
+                        return num >= param.min && num <= param.max;
+                    },
                     message: '@{field} must be between @{param.min} and @{param.max}',
                 },
             ],
@@ -96,7 +93,7 @@ export class FloatRule extends BaseRule {
             aliases: ['floatEquals'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) === param,
+                    callback: (value, param: number) => parseFloat(String(value)) === param,
                     message: '@{field} must be equal to @{param}',
                 },
             ],
@@ -109,7 +106,7 @@ export class FloatRule extends BaseRule {
             aliases: ['floatNotEquals'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) !== param,
+                    callback: (value, param: number) => parseFloat(String(value)) !== param,
                     message: '@{field} must not be equal to @{param}',
                 },
             ],
@@ -122,7 +119,7 @@ export class FloatRule extends BaseRule {
             aliases: ['floatGt'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) > param,
+                    callback: (value, param: number) => parseFloat(String(value)) > param,
                     message: '@{field} must be greater than @{param}',
                 },
             ],
@@ -135,7 +132,7 @@ export class FloatRule extends BaseRule {
             aliases: ['floatGte'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) >= param,
+                    callback: (value, param: number) => parseFloat(String(value)) >= param,
                     message: '@{field} must be greater than or equal to @{param}',
                 },
             ],
@@ -148,7 +145,7 @@ export class FloatRule extends BaseRule {
             aliases: ['floatLt'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) < param,
+                    callback: (value, param: number) => parseFloat(String(value)) < param,
                     message: '@{field} must be less than @{param}',
                 },
             ],
@@ -161,7 +158,7 @@ export class FloatRule extends BaseRule {
             aliases: ['floatLte'],
             validators: [
                 {
-                    callback: (value, param) => parseFloat(value) <= param,
+                    callback: (value, param: number) => parseFloat(String(value)) <= param,
                     message: '@{field} must be less than or equal to @{param}',
                 },
             ],
@@ -174,7 +171,7 @@ export class FloatRule extends BaseRule {
             aliases: ['longitude'],
             validators: [
                 {
-                    callback: (value) => isLongitude(parseFloat(value)),
+                    callback: (value) => isLongitude(parseFloat(String(value))),
                     message: '@{field} must be a valid longitude',
                 },
             ],
@@ -187,7 +184,7 @@ export class FloatRule extends BaseRule {
             aliases: ['latitude'],
             validators: [
                 {
-                    callback: (value) => isLatitude(parseFloat(value)),
+                    callback: (value) => isLatitude(parseFloat(String(value))),
                     message: '@{field} must be a valid latitude',
                 },
             ],

@@ -49,116 +49,131 @@ export const allRules = [
     new ObjectRule(),
 ];
 
-export const ruleRegistry: Record<string, RuleMeta> = {};
-export const preProcessors: Record<string, RuleMeta> = {};
-export const postProcessors: Record<string, RuleMeta> = {};
+export class RuleRegistry {
+    readonly rules: Record<string, RuleMeta> = {};
+    readonly preProcessors: Record<string, RuleMeta> = {};
+    readonly postProcessors: Record<string, RuleMeta> = {};
 
-// Build registry dynamically
-allRules.forEach((rule: BaseRule | Processor) => {
-    if (rule instanceof BaseRule) {
-        rule.functions.forEach((func: RuleFunction) => {
-            const fullName = `${rule.type}::${func.name}`;
-
-            if (ruleRegistry[fullName]) throw new Error('Duplicate rule entry ' + fullName);
-
-            const ruleMeta: RuleMeta = {
-                type: rule.type,
-                functionName: func.name,
-                function: func,
-                paramType: func.paramType,
-                argumentType: func.argumentType.join('|'),
-                rule,
-            };
-
-            ruleRegistry[fullName] = ruleMeta;
-
-            // Register aliases
-            func.aliases.forEach((alias) => {
-                if (ruleRegistry[alias])
-                    throw new Error('Duplicate rule entry ' + fullName + ' for alias ' + alias);
-
-                ruleRegistry[alias] = ruleMeta;
-            });
-        });
-    } else {
-        rule.functions.forEach((func: ProcessorFunc) => {
-            const { isPreprocessor } = rule;
-            const fullName =
-                toCamelCase((isPreprocessor ? 'pre ' : '') + rule.type) +
-                `${func.name && func.name !== 'default' ? '::' + func.name : ''}`;
-
-            if (ruleRegistry[fullName]) throw new Error('Duplicate processor entry ' + fullName);
-
-            const ruleMeta: RuleMeta = {
-                type: rule.type,
-                functionName: func.name || 'default',
-                function: func,
-                paramType: func.paramType,
-                argumentType: func.argumentType,
-                rule,
-            };
-
-            ruleRegistry[fullName] = ruleMeta;
-
-            if (isPreprocessor) {
-                preProcessors[fullName] = ruleMeta;
-            } else {
-                postProcessors[fullName] = ruleMeta;
-            }
-
-            func.aliases.forEach((alias) => {
-                alias = toCamelCase((isPreprocessor ? 'pre ' : '') + alias);
-
-                if (ruleRegistry[alias])
-                    throw new Error(
-                        'Duplicate processor entry ' + fullName + ' for alias ' + alias,
-                    );
-
-                ruleRegistry[alias] = ruleMeta;
-
-                if (isPreprocessor) {
-                    preProcessors[alias] = ruleMeta;
-                } else {
-                    postProcessors[alias] = ruleMeta;
-                }
-            });
-        });
+    constructor(initialRules: Array<BaseRule | Processor> = []) {
+        for (const rule of initialRules) {
+            this.add(rule);
+        }
     }
-});
+
+    add(rule: BaseRule | Processor): this {
+        if (rule instanceof BaseRule) {
+            rule.functions.forEach((func: RuleFunction) => {
+                const fullName = `${rule.type}::${func.name}`;
+                if (this.rules[fullName]) throw new Error('Duplicate rule entry ' + fullName);
+
+                const ruleMeta: RuleMeta = {
+                    type: rule.type,
+                    functionName: func.name,
+                    function: func,
+                    paramType: func.paramType,
+                    argumentType: func.argumentType.join('|'),
+                    rule,
+                };
+
+                this.rules[fullName] = ruleMeta;
+                func.aliases.forEach((alias) => {
+                    if (this.rules[alias])
+                        throw new Error('Duplicate rule entry ' + fullName + ' for alias ' + alias);
+                    this.rules[alias] = ruleMeta;
+                });
+            });
+        } else {
+            rule.functions.forEach((func: ProcessorFunc) => {
+                const { isPreprocessor } = rule;
+                const fullName =
+                    toCamelCase((isPreprocessor ? 'pre ' : '') + rule.type) +
+                    `${func.name && func.name !== 'default' ? '::' + func.name : ''}`;
+
+                if (this.rules[fullName]) throw new Error('Duplicate processor entry ' + fullName);
+
+                const ruleMeta: RuleMeta = {
+                    type: rule.type,
+                    functionName: func.name || 'default',
+                    function: func,
+                    paramType: func.paramType,
+                    argumentType: func.argumentType,
+                    rule,
+                };
+
+                this.rules[fullName] = ruleMeta;
+                if (isPreprocessor) this.preProcessors[fullName] = ruleMeta;
+                else this.postProcessors[fullName] = ruleMeta;
+
+                func.aliases.forEach((alias) => {
+                    const normalized = toCamelCase((isPreprocessor ? 'pre ' : '') + alias);
+                    if (this.rules[normalized]) {
+                        throw new Error(
+                            'Duplicate processor entry ' + fullName + ' for alias ' + normalized,
+                        );
+                    }
+                    this.rules[normalized] = ruleMeta;
+                    if (isPreprocessor) this.preProcessors[normalized] = ruleMeta;
+                    else this.postProcessors[normalized] = ruleMeta;
+                });
+            });
+        }
+        return this;
+    }
+
+    register(schema: RuleFunctionSchema, type: string = 'string'): this {
+        const func = new RuleFunction(schema);
+        const fullName = `${type}::${func.name}`;
+        if (this.rules[fullName]) throw new Error('Duplicate rule entry ' + fullName);
+
+        const ruleMeta: RuleMeta = {
+            type,
+            functionName: func.name,
+            function: func,
+            paramType: func.paramType,
+            argumentType: func.argumentType.join('|'),
+            rule: null,
+        };
+
+        this.rules[fullName] = ruleMeta;
+        func.aliases.forEach((alias) => {
+            if (this.rules[alias])
+                throw new Error('Duplicate rule entry ' + fullName + ' for alias ' + alias);
+            this.rules[alias] = ruleMeta;
+        });
+        return this;
+    }
+
+    resolve(name: string): RuleMeta {
+        return (
+            this.rules[name] || {
+                type: 'string',
+                functionName: 'unknown',
+                function: null,
+                paramType: 'none',
+                argumentType: 'string',
+                rule: null,
+            }
+        );
+    }
+
+    clone(): RuleRegistry {
+        const copy = new RuleRegistry();
+        Object.assign(copy.rules, this.rules);
+        Object.assign(copy.preProcessors, this.preProcessors);
+        Object.assign(copy.postProcessors, this.postProcessors);
+        return copy;
+    }
+}
+
+export const defaultRegistry = new RuleRegistry(allRules);
+export const ruleRegistry = defaultRegistry.rules;
+export const preProcessors = defaultRegistry.preProcessors;
+export const postProcessors = defaultRegistry.postProcessors;
 
 export function registerRule(schema: RuleFunctionSchema, type: string = 'string') {
-    const func = new RuleFunction(schema);
-    const fullName = `${type}::${func.name}`;
-
-    if (ruleRegistry[fullName]) throw new Error('Duplicate rule entry ' + fullName);
-
-    const ruleMeta: RuleMeta = {
-        type: type,
-        functionName: func.name,
-        function: func,
-        paramType: func.paramType,
-        argumentType: func.argumentType.join('|'),
-        rule: null,
-    };
-
-    ruleRegistry[fullName] = ruleMeta;
-
-    // Register aliases
-    func.aliases.forEach((alias) => {
-        if (ruleRegistry[alias])
-            throw new Error('Duplicate rule entry ' + fullName + ' for alias ' + alias);
-
-        ruleRegistry[alias] = ruleMeta;
-    });
+    defaultRegistry.register(schema, type);
 }
 
 export function resolveRule(name: string): RuleMeta {
-    return (
-        ruleRegistry[name] || {
-            type: 'string',
-            function: 'unknown',
-            paramType: 'none',
-            argumentType: 'string',
-        }
-    );
+    return defaultRegistry.resolve(name);
 }

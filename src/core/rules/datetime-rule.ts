@@ -55,7 +55,7 @@ export class DateTimeRule extends BaseRule {
             validators: [
                 {
                     callback: (value: string, param: ExtractedDateTime) =>
-                        extractDateTime(value).toDate() > param.toDate(),
+                        extractDateTime(value).toDate().getTime() === param.toDate().getTime(),
                     message: '@{field} must be equal to @{param}',
                 },
             ],
@@ -97,6 +97,23 @@ export class DateTimeRule extends BaseRule {
                 {
                     callback: (value: string) => extractDateTime(value).toDate() > new Date(),
                     message: '@{field} must be future datetime',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'iso',
+            paramType: 'none',
+            argumentType: 'datetime',
+            aliases: ['isoDateTime'],
+            validators: [
+                {
+                    callback: (value) =>
+                        typeof value === 'string' &&
+                        /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(
+                            value,
+                        ) &&
+                        !isNaN(Date.parse(value)),
+                    message: '@{field} must be a valid ISO 8601 datetime',
                 },
             ],
         });

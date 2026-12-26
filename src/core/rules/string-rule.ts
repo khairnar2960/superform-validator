@@ -1,6 +1,49 @@
 import { BaseRule } from './base-rule.js';
 import { isJson } from './core-rules.js';
 
+const IPV4_REGEX =
+    /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+
+export function isValidIPv4(value: unknown): boolean {
+    return typeof value === 'string' && IPV4_REGEX.test(value);
+}
+
+export function isValidIPv6(value: unknown): boolean {
+    if (typeof value !== 'string' || value.length === 0 || value.length > 45) return false;
+    if (!/^[0-9a-fA-F:]+$/.test(value)) return false;
+    const parts = value.split('::');
+    if (parts.length > 2) return false;
+    const hextetRegex = /^[0-9a-fA-F]{1,4}$/;
+    if (parts.length === 2) {
+        const left = parts[0] ? parts[0].split(':') : [];
+        const right = parts[1] ? parts[1].split(':') : [];
+        if (left.some((h) => !hextetRegex.test(h)) || right.some((h) => !hextetRegex.test(h))) {
+            return false;
+        }
+        return left.length + right.length < 8;
+    }
+    const groups = value.split(':');
+    return groups.length === 8 && groups.every((h) => hextetRegex.test(h));
+}
+
+export function isValidLuhn(value: unknown): boolean {
+    if (typeof value !== 'string') return false;
+    const digits = value.replace(/[\s-]/g, '');
+    if (!/^\d{13,19}$/.test(digits)) return false;
+    let sum = 0;
+    let alt = false;
+    for (let i = digits.length - 1; i >= 0; i--) {
+        let n = parseInt(digits[i], 10);
+        if (alt) {
+            n *= 2;
+            if (n > 9) n -= 9;
+        }
+        sum += n;
+        alt = !alt;
+    }
+    return sum % 10 === 0;
+}
+
 export class StringRule extends BaseRule {
     constructor() {
         super('string', {
@@ -22,7 +65,7 @@ export class StringRule extends BaseRule {
             aliases: ['minLength'],
             validators: [
                 {
-                    callback: (value, param) => value.length >= param,
+                    callback: (value, param: number) => String(value).length >= param,
                     message: '@{field} must be at least @{param} characters long',
                 },
             ],
@@ -34,7 +77,7 @@ export class StringRule extends BaseRule {
             aliases: ['maxLength'],
             validators: [
                 {
-                    callback: (value, param) => value.length <= param,
+                    callback: (value, param: number) => String(value).length <= param,
                     message: '@{field} must be at most @{param} characters long',
                 },
             ],
@@ -46,7 +89,7 @@ export class StringRule extends BaseRule {
             aliases: ['length'],
             validators: [
                 {
-                    callback: (value, param) => value.length === param,
+                    callback: (value, param: number) => String(value).length === param,
                     message: '@{field} must be exactly @{param} characters long',
                 },
             ],
@@ -106,7 +149,7 @@ export class StringRule extends BaseRule {
             aliases: ['inList'],
             validators: [
                 {
-                    callback: (value, param) => (param as Array<any>).includes(value),
+                    callback: (value, param) => (param as unknown[]).includes(value),
                     message: '@{field} must be one of (@{param})',
                 },
             ],
@@ -118,7 +161,7 @@ export class StringRule extends BaseRule {
             aliases: ['notInList'],
             validators: [
                 {
-                    callback: (value, param) => !(param as Array<any>).includes(value),
+                    callback: (value, param) => !(param as unknown[]).includes(value),
                     message: '@{field} must not be one of (@{param})',
                 },
             ],
@@ -250,23 +293,23 @@ export class StringRule extends BaseRule {
             aliases: ['strongPassword'],
             validators: [
                 {
-                    callback: (value) => /[A-Z]/.test(value),
+                    callback: (value) => /[A-Z]/.test(String(value)),
                     message: '@{field} must contain at least one uppercase letter',
                 },
                 {
-                    callback: (value) => /[a-z]/.test(value),
+                    callback: (value) => /[a-z]/.test(String(value)),
                     message: '@{field} must contain at least one lowercase letter',
                 },
                 {
-                    callback: (value) => /\d/.test(value),
+                    callback: (value) => /\d/.test(String(value)),
                     message: '@{field} must contain at least one digit',
                 },
                 {
-                    callback: (value) => /[!@#$%^&*]/.test(value),
+                    callback: (value) => /[!@#$%^&*]/.test(String(value)),
                     message: '@{field} must contain at least one special character',
                 },
                 {
-                    callback: (value) => value.length >= 8,
+                    callback: (value) => String(value).length >= 8,
                     message: '@{field} must be at least 8 characters long',
                 },
             ],
@@ -387,7 +430,7 @@ export class StringRule extends BaseRule {
             aliases: ['ip'],
             validators: [
                 {
-                    pattern: /^(\d{1,3}\.){3}\d{1,3}$|^[a-f0-9:]+:[a-f0-9]+$/,
+                    callback: (value) => isValidIPv4(value) || isValidIPv6(value),
                     message: '@{field} must be a valid IP address',
                 },
             ],
@@ -399,7 +442,7 @@ export class StringRule extends BaseRule {
             aliases: ['ipv4'],
             validators: [
                 {
-                    pattern: /^(\d{1,3}\.){3}\d{1,3}$/,
+                    callback: (value) => isValidIPv4(value),
                     message: '@{field} must be a valid IPv4 address',
                 },
             ],
@@ -411,7 +454,7 @@ export class StringRule extends BaseRule {
             aliases: ['ipv6'],
             validators: [
                 {
-                    pattern: /^[a-f0-9:]+:[a-f0-9]+$/,
+                    callback: (value) => isValidIPv6(value),
                     message: '@{field} must be a valid IPv6 address',
                 },
             ],
@@ -424,8 +467,121 @@ export class StringRule extends BaseRule {
             validators: [
                 {
                     pattern:
-                        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+                        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-7][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
                     message: '@{field} must be a valid UUID',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'ulid',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['ulid'],
+            validators: [
+                {
+                    pattern: /^[0-9A-HJKMNP-TV-Z]{26}$/i,
+                    message: '@{field} must be a valid ULID',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'cuid2',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['cuid2'],
+            validators: [
+                {
+                    pattern: /^[a-z][a-z0-9]{20,32}$/,
+                    message: '@{field} must be a valid CUID2',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'nanoid',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['nanoid'],
+            validators: [
+                {
+                    pattern: /^[A-Za-z0-9_-]{21}$/,
+                    message: '@{field} must be a valid NanoID',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'base64',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['base64'],
+            validators: [
+                {
+                    callback: (value) =>
+                        typeof value === 'string' &&
+                        value.length > 0 &&
+                        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
+                            value,
+                        ),
+                    message: '@{field} must be a valid Base64 string',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'jwt',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['jwt'],
+            validators: [
+                {
+                    pattern: /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/,
+                    message: '@{field} must be a valid JWT',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'hex',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['hex'],
+            validators: [
+                {
+                    pattern: /^(?:0x)?[0-9a-f]+$/i,
+                    message: '@{field} must be a valid hexadecimal string',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'hexColor',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['hexColor'],
+            validators: [
+                {
+                    pattern: /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i,
+                    message: '@{field} must be a valid hex color',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'creditCard',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['creditCard'],
+            validators: [
+                {
+                    callback: (value) => isValidLuhn(value),
+                    message: '@{field} must be a valid credit card number',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'e164',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['e164'],
+            validators: [
+                {
+                    pattern: /^\+[1-9]\d{1,14}$/,
+                    message: '@{field} must be a valid E.164 phone number',
                 },
             ],
         });
@@ -485,7 +641,7 @@ export class StringRule extends BaseRule {
             aliases: ['wordCount'],
             validators: [
                 {
-                    callback: (value: string, param) => {
+                    callback: (value: string, param: { min: number; max: number }) => {
                         const words = value.trim().split(/\\s+/).length;
                         return words >= param.min && words <= param.max;
                     },

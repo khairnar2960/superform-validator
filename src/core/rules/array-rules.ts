@@ -17,7 +17,7 @@ export class ArrayRule extends BaseRule {
             aliases: ['array'],
             validators: [
                 {
-                    callback: (value: any) => isArray(value),
+                    callback: (value: unknown) => isArray(value),
                     message: '@{field} must be a valid array',
                 },
             ],
@@ -29,7 +29,7 @@ export class ArrayRule extends BaseRule {
             aliases: ['notEmptyArray'],
             validators: [
                 {
-                    callback: (value: any) => isArray(value) && !isEmpty(value),
+                    callback: (value: unknown) => isArray(value) && !isEmpty(value),
                     message: '@{field} cannot be empty array',
                 },
             ],
@@ -41,7 +41,7 @@ export class ArrayRule extends BaseRule {
             aliases: ['uniqueArray'],
             validators: [
                 {
-                    callback: (value: any) =>
+                    callback: (value: unknown) =>
                         isArray(value) && new Set(value).size === value.length,
                     message: '@{field} must have unique items',
                 },
@@ -54,7 +54,8 @@ export class ArrayRule extends BaseRule {
             aliases: ['minItems', 'arrayMinLength'],
             validators: [
                 {
-                    callback: (value: any, param) => isArray(value) && value.length >= param,
+                    callback: (value: unknown, param: number) =>
+                        isArray(value) && value.length >= param,
                     message: '@{field} must have at least @{param} items',
                 },
             ],
@@ -66,7 +67,8 @@ export class ArrayRule extends BaseRule {
             aliases: ['maxItems', 'arrayMaxLength'],
             validators: [
                 {
-                    callback: (value: any, param) => isArray(value) && value.length <= param,
+                    callback: (value: unknown, param: number) =>
+                        isArray(value) && value.length <= param,
                     message: '@{field} must have maximum @{param} items',
                 },
             ],
@@ -78,7 +80,8 @@ export class ArrayRule extends BaseRule {
             aliases: ['arrayIncludes', 'arrayContains'],
             validators: [
                 {
-                    callback: (value: any, param) => isArray(value) && value.includes(param),
+                    callback: (value: unknown, param: unknown) =>
+                        isArray(value) && value.includes(param),
                     message: '@{field} must include @{param}',
                 },
             ],
@@ -90,7 +93,8 @@ export class ArrayRule extends BaseRule {
             aliases: ['arrayExcludes', 'arrayNotContains'],
             validators: [
                 {
-                    callback: (value: any, param) => isArray(value) && !value.includes(param),
+                    callback: (value: unknown, param: unknown) =>
+                        isArray(value) && !value.includes(param),
                     message: '@{field} must not include @{param}',
                 },
             ],
@@ -102,7 +106,7 @@ export class ArrayRule extends BaseRule {
             aliases: ['latLongArray'],
             validators: [
                 {
-                    callback: (value: any) => {
+                    callback: (value: unknown) => {
                         if (!isArray(value) || value.length !== 2) return false;
                         const [lat, lng] = value;
 
@@ -119,7 +123,7 @@ export class ArrayRule extends BaseRule {
             aliases: ['longLatArray'],
             validators: [
                 {
-                    callback: (value: any) => {
+                    callback: (value: unknown) => {
                         if (!isArray(value) || value.length !== 2) return false;
                         const [lng, lat] = value;
 
@@ -136,7 +140,7 @@ export class ArrayRule extends BaseRule {
             aliases: ['arrayOf'],
             validators: [
                 {
-                    callback: (value: any, param: TypeOfArray) => {
+                    callback: (value: unknown, param: TypeOfArray) => {
                         return isArrayOf(value, param);
                     },
                     message: '@{field} must be a valid array of @{param}',
@@ -151,7 +155,7 @@ export class ArrayRule extends BaseRule {
             aliases: ['arrayNotOf'],
             validators: [
                 {
-                    callback: (value: any, param: TypeOfArray) => {
+                    callback: (value: unknown, param: TypeOfArray) => {
                         return !isArrayOf(value, param);
                     },
                     message: '@{field} must not be an array of @{param}',

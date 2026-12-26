@@ -12,7 +12,7 @@ export class DateRule extends BaseRule {
                 {
                     callback: (value) =>
                         /^[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$/.test(String(value)) &&
-                        !isNaN(Date.parse(value)),
+                        !isNaN(Date.parse(String(value))),
                     message: '@{field} must be a valid date',
                 },
             ],
@@ -109,6 +109,21 @@ export class DateRule extends BaseRule {
                 {
                     callback: (value: string) => extractDate(value).toDate() > new Date(),
                     message: '@{field} must be future date',
+                },
+            ],
+        });
+        this.registerFunction({
+            name: 'iso',
+            paramType: 'none',
+            argumentType: 'date',
+            aliases: ['isoDate'],
+            validators: [
+                {
+                    callback: (value) =>
+                        typeof value === 'string' &&
+                        /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/.test(value) &&
+                        !isNaN(Date.parse(value)),
+                    message: '@{field} must be a valid ISO 8601 date (YYYY-MM-DD)',
                 },
             ],
         });

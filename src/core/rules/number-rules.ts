@@ -49,7 +49,7 @@ export class NumberRule extends BaseRule {
             aliases: ['minNum'],
             validators: [
                 {
-                    callback: (value, param) => Number(value) >= param,
+                    callback: (value, param: number) => Number(value) >= param,
                     message: '@{field} must be at least @{param}',
                 },
             ],
@@ -62,7 +62,7 @@ export class NumberRule extends BaseRule {
             aliases: ['maxNum'],
             validators: [
                 {
-                    callback: (value, param) => Number(value) <= param,
+                    callback: (value, param: number) => Number(value) <= param,
                     message: '@{field} must be at most @{param}',
                 },
             ],
@@ -75,7 +75,7 @@ export class NumberRule extends BaseRule {
             aliases: ['numBetween'],
             validators: [
                 {
-                    callback: (value, param) =>
+                    callback: (value, param: { min: number; max: number }) =>
                         Number(value) >= param.min && Number(value) <= param.max,
                     message: '@{field} must be between @{param.min} and @{param.max}',
                 },
@@ -89,8 +89,21 @@ export class NumberRule extends BaseRule {
             aliases: ['numMultipleOf'],
             validators: [
                 {
-                    callback: (value, param) => Number(value) % param === 0,
+                    callback: (value, param: number) => Number(value) % param === 0,
                     message: '@{field} must be multiple of @{param}',
+                },
+            ],
+        });
+
+        this.registerFunction({
+            name: 'finite',
+            paramType: 'none',
+            argumentType: 'number',
+            aliases: ['finiteNumber'],
+            validators: [
+                {
+                    callback: (value) => typeof value === 'number' && Number.isFinite(value),
+                    message: '@{field} must be a finite number',
                 },
             ],
         });
