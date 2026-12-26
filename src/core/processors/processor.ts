@@ -6,14 +6,17 @@ import type {
     SignatureRecord,
 } from '../rules/base-rule.js';
 
-export type callback = (value: any, param?: any) => any;
+export type callback<TValue = unknown, TParam = unknown> = (
+    value: TValue,
+    param?: TParam,
+) => unknown;
 
-export interface ProcessorFuncSchema {
+export interface ProcessorFuncSchema<TValue = unknown, TParam = unknown> {
     name?: string;
     paramType: ParamType;
     argumentType: ArgumentDataType;
     aliases: string[];
-    processors: callback | callback[];
+    processors: callback<TValue, TParam> | callback<TValue, TParam>[];
     desc?: string;
 }
 
@@ -40,7 +43,7 @@ export class ProcessorFunc {
      * @param {any} param processor parameter
      * @returns {any}
      */
-    process(value: any, param?: any): any {
+    process(value: unknown, param?: unknown): unknown {
         if (Array.isArray(this.processors)) {
             for (const callback of this.processors) {
                 if (callback) {
@@ -74,22 +77,17 @@ export class Processor {
      * @param {ProcessorFuncSchema} processorFunction Processor function definition
      * @returns {this}
      */
-    registerFunction(processorFunction: ProcessorFuncSchema): this {
+    registerFunction<TValue = unknown, TParam = unknown>(
+        processorFunction: ProcessorFuncSchema<TValue, TParam>,
+    ): this {
         this.functions.set(
             processorFunction.name || 'default',
-            new ProcessorFunc(processorFunction),
+            new ProcessorFunc(processorFunction as unknown as ProcessorFuncSchema),
         );
         return this;
     }
 
-    /**
-     * Process a value against a specific function in this rule.
-     * @param {string} functionName Function name to be processed with
-     * @param {any} value value to be processed
-     * @param {any} param processor parameter
-     * @returns {any}
-     */
-    process(functionName: string, value: any, param?: any): any {
+    process(functionName: string, value: unknown, param?: unknown): unknown {
         const func = this.functions.get(functionName);
         if (!func) throw new Error(`Function ${functionName} is not registered in ${this.type}`);
         return func.process(value, param);

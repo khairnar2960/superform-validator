@@ -39,7 +39,7 @@ export function parseParam(rawParam: string | null, paramType: string, argumentT
 function parseSingleParam(
     raw: string,
     argumentType: string,
-): string | any[] | number | boolean | ExtractedDate | ExtractedTime | ExtractedDateTime {
+): string | unknown[] | number | boolean | ExtractedDate | ExtractedTime | ExtractedDateTime {
     if (argumentType === 'string') {
         return String(raw);
     } else if (argumentType === 'number') {

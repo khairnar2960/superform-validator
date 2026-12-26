@@ -38,7 +38,7 @@ export class MathProcessor extends Processor {
             paramType: 'single',
             argumentType: 'integer',
             aliases: ['toFixed'],
-            processors: [(value, param: number = 0) => Number(value).toFixed(param)],
+            processors: [(value, param = 0) => Number(value).toFixed(Number(param))],
             desc: 'Rounds to fixed decimal places',
         });
     }

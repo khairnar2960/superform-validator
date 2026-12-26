@@ -1,24 +1,25 @@
 'use strict';
 
+import { getAt } from '../utils/path.js';
+
 export class ErrorFormatter {
     /**
      * Format error message using placeholders, fallbacks, and modifiers
      * @param {string} template Error template string
-     * @param {Record<string, any>} placeholders Placeholders object
+     * @param {Record<string, unknown>} placeholders Placeholders object
      * @returns {string}
      */
     static format(
         template: string = 'Invalid value',
-        placeholders: Record<string, any> = {},
+        placeholders: Record<string, unknown> = {},
     ): string {
-        return template.replace(/@\{([^}]+)\}/g, (_, expression) => {
+        return template.replace(/@\{([^}]+)\}/g, (_, expression: string) => {
             try {
-                // Split all fallback parts
                 const fallbackCandidates = expression
                     .split('||')
                     .map((part: string) => part.trim());
 
-                let value: any;
+                let value: unknown;
 
                 for (const candidate of fallbackCandidates) {
                     const [path, ...modifiers] = candidate
@@ -31,40 +32,25 @@ export class ErrorFormatter {
                     ) {
                         value = path.slice(1, -1);
                     } else {
-                        value = this.resolvePath(path, placeholders);
+                        value = getAt(placeholders, path);
                     }
 
                     if (value !== undefined && value !== null) {
-                        // Apply modifiers if string
                         if (typeof value === 'string') {
+                            let str = value;
                             for (const modifier of modifiers) {
-                                value = this.applyModifier(value, modifier);
+                                str = this.applyModifier(str, modifier);
                             }
+                            value = str;
                         }
-                        break; // stop at first valid resolved value
+                        break;
                     }
                 }
-                return Array.isArray(value) ? value.join(', ') : (value ?? '');
+                return Array.isArray(value) ? value.join(', ') : String(value ?? '');
             } catch {
                 return '';
             }
         });
-    }
-
-    private static resolvePath(path: string, obj: any): any {
-        const keys = path.replace(/\[(\w+)\]/g, '.$1').split('.');
-        return keys.reduce((acc, key) => {
-            if (
-                acc == null ||
-                key === '__proto__' ||
-                key === 'constructor' ||
-                key === 'prototype' ||
-                !Object.prototype.hasOwnProperty.call(acc, key)
-            ) {
-                return undefined;
-            }
-            return acc[key];
-        }, obj);
     }
 
     private static applyModifier(value: string, modifier: string): string {
@@ -78,7 +64,7 @@ export class ErrorFormatter {
             case 'capitalize':
                 return value.charAt(0).toUpperCase() + value.slice(1);
             default:
-                return value; // Ignore unknown modifiers
+                return value;
         }
     }
 }

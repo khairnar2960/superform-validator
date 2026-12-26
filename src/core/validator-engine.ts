@@ -9,13 +9,13 @@ import type { FieldRule, ParsedSchema } from './schema-parser.js';
 export interface ValidationResponse {
     valid: boolean;
     error?: string;
-    processedValue?: any;
+    processedValue?: unknown;
     rule?: string;
     function?: string;
     children?: Record<string, ValidationResponse>;
 }
 
-function transformFieldValues(records: Record<string, any> = {}): Record<string, Field> {
+function transformFieldValues(records: Record<string, unknown> = {}): Record<string, Field> {
     return Object.fromEntries(
         Object.entries(records).map(([name, value]) => {
             return [name, { name: ucFirst(name), value } as Field];
@@ -25,8 +25,8 @@ function transformFieldValues(records: Record<string, any> = {}): Record<string,
 
 function formatError(
     field: string,
-    value: any,
-    param: any,
+    value: unknown,
+    param: unknown,
     fields: Record<string, Field>,
     error?: string,
 ): string {
@@ -39,9 +39,9 @@ function formatError(
 }
 
 export async function validateField(
-    value: any,
+    value: unknown,
     fieldRules: [string, FieldRule[]],
-    fieldValues: Record<string, any>,
+    fieldValues: Record<string, unknown>,
 ): Promise<ValidationResponse> {
     const fields: Record<string, Field> = transformFieldValues(fieldValues);
 
@@ -113,9 +113,18 @@ export async function validateField(
                 };
             }
         } else if (fieldRule.name === 'custom') {
-            const message = fieldRule.param?.message;
+            const customParam = fieldRule.param as {
+                message?: string;
+                callback?: (
+                    v: unknown,
+                    p: unknown,
+                    f: Record<string, Field>,
+                ) => Promise<boolean> | boolean;
+                pattern?: RegExp;
+            };
+            const message = customParam?.message;
             if (fieldRule.type === 'callback') {
-                const callbackResponse = await fieldRule.param?.callback(value, null, fields);
+                const callbackResponse = await customParam?.callback?.(value, null, fields);
                 if (!callbackResponse) {
                     return {
                         valid: false,
@@ -124,7 +133,7 @@ export async function validateField(
                         error: formatError(field, value, null, fields, message),
                     };
                 }
-            } else if (!(fieldRule.param?.pattern as RegExp).test(String(value))) {
+            } else if (!(customParam?.pattern as RegExp).test(String(value))) {
                 return {
                     valid: false,
                     rule: 'custom',
@@ -132,7 +141,7 @@ export async function validateField(
                     error: formatError(
                         field,
                         value,
-                        fieldRule.param?.pattern,
+                        customParam?.pattern,
                         fields,
                         message || '@{field} do not match with require pattern',
                     ),
@@ -140,7 +149,10 @@ export async function validateField(
             }
         } else if (fieldRule.name === 'schema' && isObject(fieldRule.param)) {
             // need to hold recursive errors/validations
-            const validations = await validate(fieldRule.param, value);
+            const validations = await validate(
+                fieldRule.param as ParsedSchema,
+                isObject(value) ? value : {},
+            );
 
             const hasErrors = Object.values(validations).some((v) => !v.valid);
 
@@ -189,13 +201,13 @@ export async function validateField(
             }
 
             // validate each array item against nested schema
-            const itemSchema: ParsedSchema = fieldRule.param;
+            const itemSchema: ParsedSchema = fieldRule.param as ParsedSchema;
             const children: Record<string, ValidationResponse> = {};
-            const processedItems: any[] = [];
+            const processedItems: unknown[] = [];
             let anyError = false;
 
             for (let i = 0; i < value.length; i++) {
-                const item = (value[i] as Record<string, any>) || {};
+                const item = (value[i] as Record<string, unknown>) || {};
                 const validations = await validate(itemSchema, item);
                 const itemHasErrors = Object.values(validations).some((v) => !v.valid);
 
@@ -250,7 +262,7 @@ export async function validateField(
 
 export async function validate(
     schema: ParsedSchema,
-    fieldValues: Record<string, any> = {},
+    fieldValues: Record<string, unknown> = {},
 ): Promise<Record<string, ValidationResponse>> {
     const validations: Record<string, ValidationResponse> = {};
 
@@ -258,7 +270,7 @@ export async function validate(
         if (field === '__proto__' || field === 'constructor' || field === 'prototype') continue;
         const fieldRules: FieldRule[] = schema[field];
         const value = Object.prototype.hasOwnProperty.call(fieldValues, field)
-            ? (fieldValues[field] as any | undefined)
+            ? fieldValues[field]
             : undefined;
         const fieldValidation: ValidationResponse = await validateField(
             value,

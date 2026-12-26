@@ -3,8 +3,8 @@ import type { RuleFunctionSchema } from './rules/base-rule.js';
 import { type ParsedSchema, parseSchema, type RawSchema } from './schema-parser.js';
 import { validateField, type ValidationResponse } from './validator-engine.js';
 
-export type ValidCallback = (valid: Record<string, any>) => void;
-export type InvalidCallback = (invalid: Record<string, any>) => void;
+export type ValidCallback = (valid: Record<string, unknown>) => void;
+export type InvalidCallback = (invalid: Record<string, string>) => void;
 export type AllowedEvents = 'blur' | 'change' | 'focus' | 'input';
 export type InputElement = HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement | null;
 
@@ -138,9 +138,9 @@ class Validator {
         return this;
     }
 
-    collectFieldValues(): Record<string, any> {
+    collectFieldValues(): Record<string, unknown> {
         const formData = new FormData(this.form);
-        const fieldValues: Record<string, any> = {};
+        const fieldValues: Record<string, unknown> = {};
         for (const field in this.fields) {
             const rule = this.fields[field];
             const hasArray = rule.some((r) => r.type === 'array');
@@ -151,7 +151,7 @@ class Validator {
 
     async validateField(
         fieldName: string,
-        fieldValues: Record<string, any> = {},
+        fieldValues: Record<string, unknown> = {},
     ): Promise<ValidationResponse> {
         const formData = this.collectFieldValues();
         const el = this.form.querySelector(`[name="${escapeSelector(fieldName)}"]`) as InputElement;
@@ -179,8 +179,8 @@ class Validator {
         return result;
     }
 
-    async validate(): Promise<{ valid: boolean; validated: Record<string, any> }> {
-        const validated: Record<string, any> = {};
+    async validate(): Promise<{ valid: boolean; validated: Record<string, unknown> }> {
+        const validated: Record<string, unknown> = {};
         this.errors = {};
         const fieldValues = this.collectFieldValues();
         for (const fieldName in this.fields) {

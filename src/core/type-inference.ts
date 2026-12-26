@@ -1,6 +1,9 @@
 import type { SchemaField } from './rule-name.js';
 import type { RawSchema } from './schema-parser.js';
 import type { TransformedFileList } from './validator.js';
+import type { BaseSchema } from '../fluent/v.js';
+
+export type AnySchema = RawSchema | BaseSchema<unknown>;
 
 type Prettify<T> = { [K in keyof T]: T[K] } & {};
 
@@ -35,7 +38,7 @@ type ContainsAny<S extends string, Tokens extends string> = Tokens extends strin
     : never;
 
 type InferStringFieldType<S extends string> = string extends S
-    ? any
+    ? unknown
     : [ContainsAny<S, StringBooleanToken>] extends [never]
       ? [ContainsAny<S, StringNumberToken>] extends [never]
           ? [ContainsAny<S, StringArrayToken>] extends [never]
@@ -43,8 +46,8 @@ type InferStringFieldType<S extends string> = string extends S
                   ? [ContainsAny<S, StringFileToken>] extends [never]
                       ? string
                       : TransformedFileList[]
-                  : Record<string, any>
-              : any[]
+                  : Record<string, unknown>
+              : unknown[]
           : number
       : boolean;
 
@@ -97,9 +100,9 @@ type InferObjectFieldType<F extends SchemaField> = F['schema'] extends RawSchema
         : HasKey<F, ObjectNumberKey> extends true
           ? number
           : HasKey<F, ObjectArrayKey> extends true
-            ? any[]
+            ? unknown[]
             : HasKey<F, ObjectObjectKey> extends true
-              ? Record<string, any>
+              ? Record<string, unknown>
               : HasKey<F, ObjectFileKey> extends true
                 ? TransformedFileList[]
                 : string;
@@ -108,7 +111,7 @@ export type InferFieldType<F> = F extends string
     ? InferStringFieldType<F>
     : F extends SchemaField
       ? InferObjectFieldType<F>
-      : any;
+      : unknown;
 
 type IsStringRequired<S extends string> = string extends S
     ? false
@@ -136,10 +139,15 @@ type RequiredSchemaKeys<T extends RawSchema> = {
 
 type OptionalSchemaKeys<T extends RawSchema> = Exclude<keyof T, RequiredSchemaKeys<T>>;
 
-export type InferSchema<T extends RawSchema> = string extends keyof T
-    ? Record<string, any>
-    : Prettify<
-          { [K in RequiredSchemaKeys<T>]: InferFieldType<T[K]> } & {
-              [K in OptionalSchemaKeys<T>]?: InferFieldType<T[K]>;
-          }
-      >;
+export type InferSchema<T extends AnySchema> =
+    T extends BaseSchema<infer O>
+        ? O
+        : T extends RawSchema
+          ? string extends keyof T
+              ? Record<string, unknown>
+              : Prettify<
+                    { [K in RequiredSchemaKeys<T>]: InferFieldType<T[K]> } & {
+                        [K in OptionalSchemaKeys<T>]?: InferFieldType<T[K]>;
+                    }
+                >
+          : never;

@@ -20,7 +20,7 @@ export class CastingProcessor extends Processor {
             paramType: 'none',
             argumentType: 'any',
             aliases: ['toInteger'],
-            processors: [(value) => parseInt(value, 10)],
+            processors: [(value) => parseInt(String(value), 10)],
             desc: '',
         });
 
@@ -29,7 +29,7 @@ export class CastingProcessor extends Processor {
             paramType: 'none',
             argumentType: 'any',
             aliases: ['toFloat'],
-            processors: [(value) => parseFloat(value)],
+            processors: [(value) => parseFloat(String(value))],
             desc: '',
         });
 
@@ -39,9 +39,11 @@ export class CastingProcessor extends Processor {
             argumentType: 'any',
             aliases: ['toBoolean'],
             processors: [
-                (value) => {
-                    value = 'string' === typeof value ? value.toLowerCase() : value;
-                    return ['0', 'false'].includes(value) ? false : Boolean(value);
+                (value: unknown) => {
+                    const normalized = 'string' === typeof value ? value.toLowerCase() : value;
+                    return ['0', 'false'].includes(String(normalized))
+                        ? false
+                        : Boolean(normalized);
                 },
             ],
             desc: '',
@@ -64,7 +66,7 @@ export class CastingProcessor extends Processor {
             processors: [
                 (value) => {
                     try {
-                        return JSON.parse(value);
+                        return JSON.parse(String(value));
                     } catch (_error) {
                         return undefined;
                     }

@@ -12,7 +12,7 @@ export type FieldRule = {
     name: string;
     type: string;
     rule: RuleFunction | ProcessorFunc | null;
-    param: any;
+    param: unknown;
     message?: string;
 };
 
@@ -20,7 +20,11 @@ export type ParsedSchema = Record<string, FieldRule[]>;
 
 export type RawSchema = Record<string, SchemaField | string>;
 
-function isValidCustomRule(param: any): boolean {
+function isValidCustomRule(param: unknown): param is {
+    callback?: (...args: unknown[]) => boolean | Promise<boolean>;
+    pattern?: RegExp;
+    message?: string;
+} {
     return (
         isObject(param) &&
         ('function' === typeof param?.callback || param?.pattern instanceof RegExp)

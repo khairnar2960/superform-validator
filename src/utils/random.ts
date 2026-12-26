@@ -307,7 +307,9 @@ export class Random {
         const seen = new Set<GeneratorReturn<K>>();
         const results: GeneratorReturn<K>[] = [];
 
-        const generator = (this[generatorKey] as (...args: any[]) => GeneratorReturn<K>).bind(this);
+        const generator = (this[generatorKey] as (...args: unknown[]) => GeneratorReturn<K>).bind(
+            this,
+        );
 
         // Calculate max possible unique values for known finite sets
         let maxUnique = Infinity;
