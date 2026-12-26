@@ -1,4 +1,4 @@
-import type { ValidationResponse } from '../core/validator-engine.js';
+import type { ValidationResponse } from '../core/engine-core.js';
 
 export interface CollectedError {
     field: string;

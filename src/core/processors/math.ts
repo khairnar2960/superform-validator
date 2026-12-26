@@ -12,7 +12,6 @@ export class MathProcessor extends Processor {
             argumentType: 'any',
             aliases: ['ceil', 'roundUp'],
             processors: [(value) => Math.ceil(Number(value))],
-            desc: 'Rounds up to the nearest integer',
         });
 
         this.registerFunction({
@@ -21,7 +20,6 @@ export class MathProcessor extends Processor {
             argumentType: 'any',
             aliases: ['floor', 'roundDown'],
             processors: [(value) => Math.floor(Number(value))],
-            desc: 'Rounds down to the nearest integer',
         });
 
         this.registerFunction({
@@ -30,7 +28,6 @@ export class MathProcessor extends Processor {
             argumentType: 'any',
             aliases: ['round'],
             processors: [(value) => Math.round(Number(value))],
-            desc: 'Rounds to the nearest integer',
         });
 
         this.registerFunction({
@@ -39,7 +36,6 @@ export class MathProcessor extends Processor {
             argumentType: 'integer',
             aliases: ['toFixed'],
             processors: [(value, param = 0) => Number(value).toFixed(Number(param))],
-            desc: 'Rounds to fixed decimal places',
         });
     }
 }

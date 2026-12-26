@@ -1,5 +1,5 @@
 import type { SchemaField } from './rule-name.js';
-import type { RawSchema } from './schema-parser.js';
+import type { RawSchema } from './schema-compiler.js';
 import type { TransformedFileList } from './validator.js';
 import type { BaseSchema } from '../fluent/v.js';
 
