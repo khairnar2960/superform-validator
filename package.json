@@ -35,7 +35,12 @@
     "bump-version": "node scripts/release.js",
     "changelog": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md && git commit --no-verify -m \"chore: update changelog\"",
     "test": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "type:check": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [
     "form",
@@ -66,13 +71,18 @@
     "node": ">=22.22.2"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@rollup/plugin-terser": "^1.1.0",
     "@testing-library/react": "^16.3.3",
     "@vitest/coverage-v8": "^5.1.2",
     "conventional-changelog-cli": "^5.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
     "rollup": "^5.2.1",
-    "typescript": "^7.1.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
