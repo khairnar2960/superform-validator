@@ -81,9 +81,8 @@
   },
   "scripts": {
     "clean": "rm -rf dist",
-    "prebuild": "npm run clean",
+    "prebuild": "npm run clean && npm run build:schemaTypes",
     "build:schemaTypes": "node scripts/build-schema-types.js",
-    "build:types": "tsc && npm run build:schemaTypes",
     "build:bundle": "rollup -c",
     "build": "tsup && npm run build:bundle",
     "check:pkg": "publint && attw --pack . --profile node16",

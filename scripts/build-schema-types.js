@@ -1,15 +1,27 @@
-import { fileURLToPath } from 'url';
-import path, { dirname } from 'path';
+import { Buffer } from 'node:buffer';
 import { writeFileSync } from 'fs';
-import { ruleRegistry } from '../dist/core/rule-registry.js';
+import path, { dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { build } from 'esbuild';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const entries = Object.entries(ruleRegistry);
+// Bundle src/core/rule-registry.ts in memory so type generation has no circular dependency on dist/
+const bundled = await build({
+    entryPoints: [path.join(__dirname, '../src/core/rule-registry.ts')],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'node',
+});
+
+const code = bundled.outputFiles[0].text;
+const dataUrl = `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
+const { ruleRegistry } = await import(dataUrl);
 
 const args = {
-    any: 'any',
+    any: 'unknown',
     fieldName: 'string',
     number: 'number',
     integer: 'number',
@@ -22,7 +34,7 @@ const args = {
 
 let types = '';
 
-for (const [name, rule] of entries) {
+for (const [name, rule] of Object.entries(ruleRegistry)) {
     const { argumentType, paramType } = rule.function;
     const argType = !Array.isArray(argumentType) ? [argumentType] : argumentType;
     let type;
@@ -39,15 +51,29 @@ for (const [name, rule] of entries) {
     } else {
         type = argType.map((t) => args[t]).join(' | ');
     }
-    types += (name.includes('::') ? `'${name}'` : name) + '?: ' + type + ';\n\t';
+    const key = name.includes('::') ? `'${name}'` : name;
+    types += `    ${key}?: ${type};\n`;
 }
 
-const ruleNames =
-    'import type { ValidationStep } from "./rules/base-rule.js";\n\nexport interface SchemaRuleNames {\n\t' +
-    types.slice(0, -1) +
-    '};\n\nexport type RuleName<K = keyof SchemaRuleNames> = K;\n\nexport type SchemaField = SchemaRuleNames & {\n\toptional?: boolean;\n\tdefault?: unknown;\n\tcustom?: ValidationStep;\n\tschema?: Record<string, SchemaField | string>;\n\tarrayOfSchema?: Record<string, SchemaField | string>;\n\tmessages?: {\n\t\t[key in RuleName]?: string;\n\t};\n}';
-// const ruleNames = 'export type RuleName = "' + Object.keys(ruleRegistry).join('"|"') + '";';
+const ruleNames = `// Auto-generated from src/core/rule-registry.ts via \`npm run build:schemaTypes\`
+import type { ValidationStep } from './rules/base-rule.js';
+
+export interface SchemaRuleNames {
+${types}}
+
+export type RuleName<K = keyof SchemaRuleNames> = K;
+
+export type SchemaField = SchemaRuleNames & {
+    optional?: boolean;
+    default?: unknown;
+    custom?: ValidationStep;
+    schema?: Record<string, SchemaField | string>;
+    arrayOfSchema?: Record<string, SchemaField | string>;
+    messages?: {
+        [key in RuleName]?: string;
+    };
+};
+`;
 
 const outFile = path.join(__dirname, '../src/core/rule-name.ts');
-
 writeFileSync(outFile, ruleNames);

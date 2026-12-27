@@ -4,13 +4,7 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 
 export default tseslint.config(
     {
-        ignores: [
-            'dist/**',
-            'coverage/**',
-            'node_modules/**',
-            'examples/**',
-            'src/core/rule-name.ts',
-        ],
+        ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'examples/**'],
     },
     js.configs.recommended,
     ...tseslint.configs.recommended,
