@@ -186,6 +186,7 @@ export function SignupForm() {
 
 ## Documentation & Examples
 
+- [API Reference](./docs/api-reference.md)
 - [Fluent `v` Builder & Standard Schema](./docs/fluent.md)
 - [Migrating from v2 to v3](./docs/migration-v3.md)
 - [Express.js Integration Guide](./docs/express.md)
@@ -194,6 +195,7 @@ export function SignupForm() {
 - [Custom Rule Registration](./docs/custom-rules.md)
 - [Error Formatter Guide](./docs/error-formatter.md)
 - [Complete Rules & Processors Reference](./docs/rules-and-processors.md)
+- [Contributing Guide](./CONTRIBUTING.md)
 - Runnable examples in [`examples/`](./examples)
 
 ---
