@@ -119,4 +119,42 @@ describe('Fluent v schema builder & Standard Schema', () => {
             expect(res.issues.some((i) => i.code === 'max_depth')).toBe(true);
         }
     });
+
+    it('covers remaining StringSchema, NumberSchema, DateSchema, Nullable, Unknown, and error branches', async () => {
+        expect(v.string().nonempty().uppercase().parse('hi')).toBe('HI');
+        expect(v.string().url().parse('https://example.com')).toBe('https://example.com');
+        expect(v.string().urlSecure().parse('https://example.com')).toBe('https://example.com');
+        expect(v.string().ulid().parse('01ARZ3NDEKTSV4RRFFQ69G5FAV')).toBe(
+            '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        );
+        expect(v.string().cuid2().parse('tz4a98xxat96iws9zmbrgj3a')).toBe(
+            'tz4a98xxat96iws9zmbrgj3a',
+        );
+        expect(v.string().nanoid().parse('V1StGXR8_Z5jdHi6B-myT')).toBe('V1StGXR8_Z5jdHi6B-myT');
+        expect(v.string().ip().parse('192.168.1.1')).toBe('192.168.1.1');
+        expect(v.string().ipv4().parse('10.0.0.1')).toBe('10.0.0.1');
+        expect(v.string().ipv6().parse('::1')).toBe('::1');
+        expect(v.string().hex().parse('0xff')).toBe('0xff');
+        expect(v.string().creditCard().parse('4532015112830366')).toBe('4532015112830366');
+
+        expect(v.number().positive().gt(0).gte(1).lt(10).lte(9).multipleOf(3).parse(6)).toBe(6);
+        expect(v.number().negative().parse(-3)).toBe(-3);
+        expect(v.number().safeParse(NaN).success).toBe(false);
+
+        const minDate = new Date('2026-01-01T00:00:00Z');
+        const maxDate = new Date('2026-12-31T23:59:59Z');
+        expect(v.date().min(minDate).max(maxDate).parse('2026-06-01T00:00:00Z')).toBeInstanceOf(
+            Date,
+        );
+        expect(v.date().min(minDate).safeParse('2025-01-01').success).toBe(false);
+        expect(v.date().max(maxDate).safeParse('2027-01-01').success).toBe(false);
+        expect(v.date().safeParse('not-a-date').success).toBe(false);
+
+        const nullableStr = v.string().nullable();
+        expect(nullableStr.parse(null)).toBeNull();
+        expect(await nullableStr.parseAsync(null)).toBeNull();
+        expect(v.unknown().parse({ any: 1 })).toEqual({ any: 1 });
+        expect(v.tuple([v.string()]).safeParse(['a', 'b']).success).toBe(false);
+        expect(v.record(v.number()).safeParse('not-obj').success).toBe(false);
+    });
 });

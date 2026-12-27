@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { init } from '../src/core/validator';
 
 describe('Browser DOM Validator', () => {
@@ -50,5 +50,55 @@ describe('Browser DOM Validator', () => {
 
         v.reset();
         expect(form.querySelector('.validation-error')).toBeNull();
+    });
+
+    it('supports selector init, options, live validation, input-group, submit callbacks, and registerRule', async () => {
+        document.body.innerHTML = `
+            <form id="liveForm">
+                <div class="input-group">
+                    <input type="text" name="email" value="bad" />
+                </div>
+            </form>
+        `;
+        const scrollMock = vi.fn();
+        const input = document.querySelector('[name="email"]') as HTMLInputElement;
+        input.scrollIntoView = scrollMock;
+
+        const onValid = vi.fn();
+        const onError = vi.fn();
+
+        const v = init('#liveForm', { email: 'require|email' }, onValid, onError, {
+            errorElement: 'span',
+            errorClass: 'err-msg',
+            errorId: 'err-@{field}',
+        });
+
+        v.registerRule({
+            name: 'alwaysOk',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['alwaysOk'],
+            validators: [{ callback: () => true, message: 'ok' }],
+        });
+
+        v.enableLiveValidation(['blur']);
+        input.dispatchEvent(new Event('blur'));
+        await new Promise((r) => setTimeout(r, 10));
+
+        const form = document.getElementById('liveForm') as HTMLFormElement;
+        form.dispatchEvent(new Event('submit', { cancelable: true }));
+        await new Promise((r) => setTimeout(r, 10));
+        expect(onError).toHaveBeenCalledTimes(1);
+        expect(form.querySelector('span.err-msg')).toBeTruthy();
+
+        input.value = 'valid@example.com';
+        form.dispatchEvent(new Event('submit', { cancelable: true }));
+        await new Promise((r) => setTimeout(r, 10));
+        expect(onValid).toHaveBeenCalledWith({ email: 'valid@example.com' });
+
+        expect(() => init('#missingForm')).toThrow('Invalid form reference');
+        expect(() => init('#liveForm', {}, null, null, { errorId: 'bad-template' })).toThrow(
+            'Invalid template for error id',
+        );
     });
 });

@@ -3,6 +3,8 @@ import React, { useEffect } from 'react';
 import { render, act } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { DateTimeRule } from '../src/core/rules/datetime-rule';
+import { BaseRule } from '../src/core/rules/base-rule';
+import { extractParam } from '../src/core/param-extractor';
 import { NumberRule } from '../src/core/rules/number-rules';
 import { parseParam } from '../src/core/param-parser';
 import { extractDateTime } from '../src/utils/date-time';
@@ -148,5 +150,30 @@ describe('Coverage expansion: DateTimeRule, NumberRule, ParamParser, React', () 
             formApi.reset({ email: '', age: '' });
         });
         expect(formApi.values.email).toBe('');
+    });
+
+    it('covers BaseRule alias resolution, addValidationStep, pattern validation, and extractParam fallback', async () => {
+        const rule = new BaseRule('customType', {
+            name: 'alphaOnly',
+            paramType: 'none',
+            argumentType: 'string',
+            aliases: ['alphaAlias'],
+            validators: [{ pattern: /^[a-z]+$/, message: 'Letters only' }],
+        });
+        rule.addValidationStep('alphaOnly', {
+            callback: (val) => String(val).length >= 2,
+            message: 'Too short',
+        });
+
+        expect((await rule.validate('alphaAlias', 'abc', undefined, {})).valid).toBe(true);
+        expect((await rule.validate('alphaOnly', '123', undefined, {})).valid).toBe(false);
+        expect((await rule.validate('alphaOnly', 'a', undefined, {})).valid).toBe(false);
+        await expect(rule.validate('missingFn', 'a', undefined, {})).rejects.toThrow();
+
+        expect(extractParam('custom::rule!')).toEqual({
+            name: 'custom::rule!',
+            func: 'rule!',
+            param: null,
+        });
     });
 });
