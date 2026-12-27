@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { validate } from '../core/validator-engine.js';
 import { parseSchema, type RawSchema } from '../core/schema-parser.js';
 import type { AnySchema, InferSchema } from '../core/type-inference.js';
@@ -209,11 +209,42 @@ export const validateQuery = <T extends AnySchema>(
     options: Partial<ValidateOptions> = {},
 ) => createValidationMiddleware('query', 'Query validation failed', schema, options);
 
+/**
+ * Wrap a typed Express route handler so `req.validated` carries inferred schema types
+ * without triggering TypeScript `strictFunctionTypes` contravariance errors.
+ */
+export function withValidated<
+    TSchemas extends ValidatedSchemas,
+    P = Record<string, string>,
+    ResBody = unknown,
+    ReqBody = unknown,
+    ReqQuery = Record<string, unknown>,
+>(
+    handler: (
+        req: ValidatedRequest<TSchemas, P, ResBody, ReqBody, ReqQuery>,
+        res: Response<ResBody>,
+        next: NextFunction,
+    ) => unknown,
+): RequestHandler<P, ResBody, ReqBody, ReqQuery> {
+    return async (req, res, next) => {
+        try {
+            await handler(
+                req as unknown as ValidatedRequest<TSchemas, P, ResBody, ReqBody, ReqQuery>,
+                res,
+                next,
+            );
+        } catch (err) {
+            next(err);
+        }
+    };
+}
+
 const validator = {
     plugin,
     validateBody,
     validateParams,
     validateQuery,
+    withValidated,
 };
 
 export default validator;

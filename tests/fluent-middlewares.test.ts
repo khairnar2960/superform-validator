@@ -8,6 +8,7 @@ import {
     validateBody,
     validateParams,
     validateQuery,
+    withValidatedFluent,
     type ValidatedFluentRequest,
 } from '../src/middlewares/express-fluent';
 import { validate as reactFluentValidate, useForm } from '../src/middlewares/react-fluent';
@@ -138,5 +139,30 @@ describe('Functional helpers & tree-shakeable fluent middlewares', () => {
             api.reset({ email: '', age: '' });
         });
         expect(api.values.email).toBe('');
+    });
+
+    it('withValidatedFluent types req.validated and forwards async errors to next', async () => {
+        const bodySchema = v.object({ name: v.string() });
+        const middleware = validateBody(bodySchema);
+        const handler = withValidatedFluent<{ body: typeof bodySchema }>((req, res) => {
+            res.json({ name: req.validated.body.name });
+        });
+
+        const req = { body: { name: 'Bob' } } as any;
+        const res = mockRes();
+        const next = vi.fn();
+        await middleware(req, res as any, next);
+        expect(next).toHaveBeenCalledTimes(1);
+
+        await handler(req, res as any, vi.fn());
+        expect(res.body).toEqual({ name: 'Bob' });
+
+        const boom = new Error('fluent boom');
+        const failingNext = vi.fn();
+        const failing = withValidatedFluent<{ body: typeof bodySchema }>(async () => {
+            throw boom;
+        });
+        await failing(req, res as any, failingNext);
+        expect(failingNext).toHaveBeenCalledWith(boom);
     });
 });

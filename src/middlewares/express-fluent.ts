@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { runFluentValidation, type UnifiedValidationResult } from '../core/unified-engine.js';
 import type { BaseSchema, InferFluent } from '../fluent/v.js';
 import type { CollectedError } from '../utils/helpers.js';
@@ -96,4 +96,38 @@ export const validateQuery = <T extends BaseSchema<unknown>>(
     options: Partial<ValidateOptions> = {},
 ) => createFluentMiddleware('query', 'Query validation failed', schema, options);
 
-export default { validateBody, validateParams, validateQuery };
+/**
+ * Wrap a typed Express route handler so `req.validated` carries inferred fluent `v` types
+ * without triggering TypeScript `strictFunctionTypes` contravariance errors.
+ */
+export function withValidatedFluent<
+    TSchemas extends {
+        body?: BaseSchema<unknown>;
+        params?: BaseSchema<unknown>;
+        query?: BaseSchema<unknown>;
+    },
+    P = Record<string, string>,
+    ResBody = unknown,
+    ReqBody = unknown,
+    ReqQuery = Record<string, unknown>,
+>(
+    handler: (
+        req: ValidatedFluentRequest<TSchemas, P, ResBody, ReqBody, ReqQuery>,
+        res: Response<ResBody>,
+        next: NextFunction,
+    ) => unknown,
+): RequestHandler<P, ResBody, ReqBody, ReqQuery> {
+    return async (req, res, next) => {
+        try {
+            await handler(
+                req as unknown as ValidatedFluentRequest<TSchemas, P, ResBody, ReqBody, ReqQuery>,
+                res,
+                next,
+            );
+        } catch (err) {
+            next(err);
+        }
+    };
+}
+
+export default { validateBody, validateParams, validateQuery, withValidatedFluent };

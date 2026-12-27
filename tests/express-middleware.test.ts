@@ -5,6 +5,7 @@ import expressValidator, {
     validateBody,
     validateParams,
     validateQuery,
+    withValidated,
 } from '../src/middlewares/express';
 
 function createMockRes() {
@@ -158,5 +159,30 @@ describe('Express middleware', () => {
             valid: true,
             validated: { search: 'ok' },
         });
+    });
+
+    it('withValidated preserves inferred req.validated types and forwards async errors to next', async () => {
+        const bodySchema = { name: 'require|string' } as const;
+        const middleware = validateBody(bodySchema);
+        const handler = withValidated<{ body: typeof bodySchema }>((req, res) => {
+            res.json({ name: req.validated.body.name });
+        });
+
+        const req = { body: { name: 'Alice' } } as any;
+        const res = createMockRes();
+        const next = vi.fn();
+        await middleware(req, res, next);
+        expect(next).toHaveBeenCalledTimes(1);
+
+        await handler(req, res, vi.fn());
+        expect(res.body).toEqual({ name: 'Alice' });
+
+        const boom = new Error('boom');
+        const failingNext = vi.fn();
+        const failing = withValidated<{ body: typeof bodySchema }>(async () => {
+            throw boom;
+        });
+        await failing(req, res, failingNext);
+        expect(failingNext).toHaveBeenCalledWith(boom);
     });
 });
