@@ -190,6 +190,7 @@ export function SignupForm() {
 ## Documentation & Examples
 
 - [Fluent `v` Builder & Standard Schema](./docs/fluent.md)
+- [Migrating from v2 to v3](./docs/migration-v3.md)
 - [Express.js Integration Guide](./docs/express.md)
 - [React Hooks Guide](./docs/react.md) & [React Examples](./docs/react-examples.md)
 - [HTML Form Validator](./docs/html-form.md)
