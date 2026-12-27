@@ -1,4 +1,17 @@
 
+## [3.0.0](https://github.com/khairnar2960/superform-validator/compare/v2.1.3...v3.0.0) (2026-12-27)
+
+### Features
+
+* **express:** add withValidated and withValidatedFluent typed route wrappers ([4aa0855](https://github.com/khairnar2960/superform-validator/commit/4aa0855e062e64b24202d17520107a4403073025))
+* **fluent:** add tree-shakeable v fluent builder and Standard Schema v1 ([edc878b](https://github.com/khairnar2960/superform-validator/commit/edc878b38095edf586c628c10a8b8a29c4fb3558))
+* **middlewares:** add tree-shakeable express/fluent and react/fluent entry points ([10a8046](https://github.com/khairnar2960/superform-validator/commit/10a8046cc3752643c4aaeffe89ad9626cda6455a))
+* **rules:** add RuleRegistry DI and new v3 validation rules ([07fcd86](https://github.com/khairnar2960/superform-validator/commit/07fcd86e7ea218d122b4e398061dd146ce825598))
+
+### Performance Improvements
+
+* **dom:** use minimal createDomRegistry for ./dom and UMD bundle ([bd2da78](https://github.com/khairnar2960/superform-validator/commit/bd2da7815241c695a968ef4ca9e143be764874d5))
+
 ## [2.1.3](https://github.com/khairnar2960/superform-validator/compare/v2.1.2...v2.1.3) (2026-12-26)
 
 ### Features
