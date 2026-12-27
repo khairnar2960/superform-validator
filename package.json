@@ -85,6 +85,9 @@
     "build:schemaTypes": "node scripts/build-schema-types.js",
     "build:bundle": "rollup -c",
     "build": "tsup && npm run build:bundle",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
     "check:pkg": "publint && attw --pack . --profile node16",
     "prepare": "npm run build",
     "release": "npm run bump-version --",
@@ -142,6 +145,7 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
+    "vitepress": "^2.0.0-alpha.21",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {

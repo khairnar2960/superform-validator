@@ -20,21 +20,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build project
-        run: npm run build
-
-      - name: Prepare site directory
-        run: |
-          mkdir site/dist -p
-          cp dist/form-validator.js site/dist/form-validator.js
-          cp -r docs site/docs
-          cp -r examples site/examples
-          cp README.md site/
+      - name: Build docs site
+        run: npm run docs:build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./site
+          path: ./docs/.vitepress/dist
 
   deploy:
     needs: build

@@ -199,19 +199,19 @@
 
 ## 📂 Array Rules
 
-| Rule            | Signature                | Aliases                                     | Description                                                |
-| --------------- | ------------------------ | ------------------------------------------- | ---------------------------------------------------------- |
-| array::valid    | array::valid             | array                                       | Must be a valid array                                      |
-| array::notEmpty | array::notEmpty          | notEmptyArray                               | Must not be empty array                                    |
-| array::unique   | array::unique            | uniqueArray                                 | Array items must be unique                                 |
-| array::minItems | array::minItems(integer) | minItems                                    | Minimum number of items in array                           |
-| array::maxItems | array::maxItems(integer) | maxItems                                    | Maximum number of items in array                           |
-| array::includes | array::includes(item)    | arrayIncludes(item), arrayContains(item)    | Array must include specified item                          |
-| array::excludes | array::excludes(item)    | arrayExcludes(item), arrayNotContains(item) | Array must not include specified item                      |
-| array::latLong  | array::latLong           | latLongArray                                | Array must a valid [latitude, longitude] coordinate array  |
-| array::longLat  | array::longLat           | longLatArray                                | Array must a valid [longitude, latitude] coordinate array  |
-| array::of       | array::of(type)          | arrayOf                                     | Array must be type of type array<type> ex. arrayOf(number) |
-| array::notOf    | array::notOf(type)       | arrayNotOf                                  | Array must not be type of type array<type>                 |
+| Rule            | Signature                | Aliases                                     | Description                                                    |
+| --------------- | ------------------------ | ------------------------------------------- | -------------------------------------------------------------- |
+| array::valid    | array::valid             | array                                       | Must be a valid array                                          |
+| array::notEmpty | array::notEmpty          | notEmptyArray                               | Must not be empty array                                        |
+| array::unique   | array::unique            | uniqueArray                                 | Array items must be unique                                     |
+| array::minItems | array::minItems(integer) | minItems                                    | Minimum number of items in array                               |
+| array::maxItems | array::maxItems(integer) | maxItems                                    | Maximum number of items in array                               |
+| array::includes | array::includes(item)    | arrayIncludes(item), arrayContains(item)    | Array must include specified item                              |
+| array::excludes | array::excludes(item)    | arrayExcludes(item), arrayNotContains(item) | Array must not include specified item                          |
+| array::latLong  | array::latLong           | latLongArray                                | Array must a valid [latitude, longitude] coordinate array      |
+| array::longLat  | array::longLat           | longLatArray                                | Array must a valid [longitude, latitude] coordinate array      |
+| array::of       | array::of(type)          | arrayOf                                     | Array must be type of type `array<type>` ex. `arrayOf(number)` |
+| array::notOf    | array::notOf(type)       | arrayNotOf                                  | Array must not be type of type `array<type>`                   |
 
 > _Available types to check:_ `undefined`|`null`|`string`|`number`|`integer`|`float`|`boolean`|`array`|`object`
 
