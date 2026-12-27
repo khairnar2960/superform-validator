@@ -1,6 +1,6 @@
-import express, { type Response } from 'express';
+import express from 'express';
 import { v } from 'superform-validator/fluent';
-import { validateBody, validateParams, type ValidatedRequest } from 'superform-validator/express';
+import { validateBody, validateParams, withValidated } from 'superform-validator/express';
 
 const paramsSchema = { id: 'require|integer|cast::integer' } as const;
 const bodySchema = v.object({
@@ -16,14 +16,11 @@ app.put(
     '/users/:id',
     validateParams(paramsSchema),
     validateBody(bodySchema),
-    (
-        req: ValidatedRequest<{ params: typeof paramsSchema; body: typeof bodySchema }>,
-        res: Response,
-    ) => {
+    withValidated<{ params: typeof paramsSchema; body: typeof bodySchema }>((req, res) => {
         const { id } = req.validated.params;
         const { email, age, role } = req.validated.body;
         res.json({ id, email, age, role });
-    },
+    }),
 );
 
 app.listen(3000, () => {

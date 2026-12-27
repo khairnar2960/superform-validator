@@ -47,15 +47,15 @@ npm install superform-validator
 
 ### Package Entry Points
 
-| Import Path                          | Use Case                                                                          |
-| ------------------------------------ | --------------------------------------------------------------------------------- |
-| `superform-validator`                | Core engine, `InferSchema`, `v` fluent builder, `RuleRegistry`                    |
-| `superform-validator/fluent`         | Tree-shakeable `v` fluent builder & Standard Schema only (~21 KB unminified)      |
-| `superform-validator/express`        | `validateBody`, `validateParams`, `validateQuery`, `plugin`, `ValidatedRequest`   |
-| `superform-validator/express/fluent` | Tree-shakeable Express middleware for `v` fluent schemas only (~2.1 KB)           |
-| `superform-validator/react`          | `useForm`, `useController`, `useValidator`, `validate`                            |
-| `superform-validator/react/fluent`   | Tree-shakeable React `useForm` & `validate` for `v` fluent schemas only (~6.6 KB) |
-| `superform-validator/dom`            | Native HTML `<form>` live validator (`init`)                                      |
+| Import Path                          | Use Case                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `superform-validator`                | Core engine, `InferSchema`, `v` fluent builder, `RuleRegistry`                                   |
+| `superform-validator/fluent`         | Tree-shakeable `v` fluent builder & Standard Schema only (~21 KB unminified)                     |
+| `superform-validator/express`        | `validateBody`, `validateParams`, `validateQuery`, `withValidated`, `plugin`, `ValidatedRequest` |
+| `superform-validator/express/fluent` | Tree-shakeable Express middleware & `withValidatedFluent` for `v` fluent schemas only (~2.1 KB)  |
+| `superform-validator/react`          | `useForm`, `useController`, `useValidator`, `validate`                                           |
+| `superform-validator/react/fluent`   | Tree-shakeable React `useForm` & `validate` for `v` fluent schemas only (~6.6 KB)                |
+| `superform-validator/dom`            | Native HTML `<form>` live validator (`init`)                                                     |
 
 ---
 
@@ -99,13 +99,13 @@ const result = await validate(parseSchema(signupSchema), {
 });
 ```
 
-### 3. Express.js with Typed `ValidatedRequest`
+### 3. Express.js with Typed `withValidated` & `ValidatedRequest`
 
 Works with both string/object schemas and fluent `v` schemas:
 
 ```ts
-import express, { type Response } from 'express';
-import { validateBody, validateParams, type ValidatedRequest } from 'superform-validator/express';
+import express from 'express';
+import { validateBody, validateParams, withValidated } from 'superform-validator/express';
 
 const paramsSchema = { id: 'require|integer|cast::integer' } as const;
 const bodySchema = {
@@ -120,15 +120,12 @@ app.put(
   '/users/:id',
   validateParams(paramsSchema),
   validateBody(bodySchema),
-  (
-    req: ValidatedRequest<{ params: typeof paramsSchema; body: typeof bodySchema }>,
-    res: Response,
-  ) => {
+  withValidated<{ params: typeof paramsSchema; body: typeof bodySchema }>((req, res) => {
     const id = req.validated.params.id; // number
     const email = req.validated.body.email; // string
     const age = req.validated.body.age; // number
     res.json({ id, email, age });
-  },
+  }),
 );
 ```
 

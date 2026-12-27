@@ -300,13 +300,12 @@ req.validateQuery(schema); // Validate req.query
 
 ---
 
-## 🔷 TypeScript Usage (`ValidatedRequest` & `InferSchema`)
+## 🔷 TypeScript Usage (`withValidated`, `ValidatedRequest` & `InferSchema`)
 
-Use `as const` on your schema objects together with `ValidatedRequest` to get full type inference on `req.validated`:
+Use `as const` on your schema objects together with `withValidated` (or `withValidatedFluent` from `superform-validator/express/fluent`) to get full type inference on `req.validated` and automatic async error forwarding without Express `strictFunctionTypes` errors:
 
 ```ts
-import type { Response } from 'express';
-import { validateBody, validateParams, type ValidatedRequest } from 'superform-validator/express';
+import { validateBody, validateParams, withValidated } from 'superform-validator/express';
 
 const paramsSchema = { id: 'require|integer|cast::integer' } as const;
 const bodySchema = {
@@ -319,16 +318,33 @@ app.put(
   '/users/:id',
   validateParams(paramsSchema),
   validateBody(bodySchema),
-  (
-    req: ValidatedRequest<{ params: typeof paramsSchema; body: typeof bodySchema }>,
-    res: Response,
-  ) => {
+  withValidated<{ params: typeof paramsSchema; body: typeof bodySchema }>((req, res) => {
     const id = req.validated.params.id; // number
     const email = req.validated.body.email; // string
     const age = req.validated.body.age; // number
     const bio = req.validated.body.bio; // string | undefined
     res.json({ id, email, age, bio });
-  },
+  }),
+);
+```
+
+For tree-shakeable fluent-only Express apps, import from `superform-validator/express/fluent`:
+
+```ts
+import { v } from 'superform-validator/fluent';
+import { validateBody, withValidatedFluent } from 'superform-validator/express/fluent';
+
+const userSchema = v.object({
+  email: v.string().trim().email(),
+  age: v.number().int().min(18),
+});
+
+app.post(
+  '/users',
+  validateBody(userSchema),
+  withValidatedFluent<{ body: typeof userSchema }>((req, res) => {
+    res.json(req.validated.body); // { email: string; age: number }
+  }),
 );
 ```
 
