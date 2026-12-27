@@ -14,12 +14,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 24
 
@@ -38,11 +38,42 @@ jobs:
         id: changelog
         run: |
           if [ -n "${{ steps.last-tag.outputs.last_tag }}" ]; then
-            changelog=$(npx conventional-changelog -p conventionalcommits -r 1 --commit-path . --from "${{ steps.last-tag.outputs.last_tag }}" --to "${{ github.ref_name }}")
+            range="${{ steps.last-tag.outputs.last_tag }}..${{ github.ref_name }}"
           else
-            changelog=$(npx conventional-changelog -p conventionalcommits -r 1 --commit-path .)
+            range="${{ github.ref_name }}"
           fi
-          echo "$changelog" > changelog.txt
+          node -e '
+            const { execSync } = require("child_process");
+            const fs = require("fs");
+            const range = process.argv[1];
+            const log = execSync(`git log ${range} --pretty=format:%H%x09%s`, { encoding: "utf8" }).trim();
+            if (!log) {
+              fs.writeFileSync("changelog.txt", "");
+              process.exit(0);
+            }
+            const groups = { feat: [], fix: [], perf: [], docs: [], other: [] };
+            for (const line of log.split("\n")) {
+              const [hash, ...rest] = line.split("\t");
+              const subject = rest.join("\t");
+              if (/^\d+\.\d+\.\d+/.test(subject) || /^chore\(release\):/.test(subject)) continue;
+              const short = hash.slice(0, 7);
+              const entry = `- ${subject} (${short})`;
+              if (/^feat(\(.*\))?!?:/.test(subject)) groups.feat.push(entry);
+              else if (/^fix(\(.*\))?!?:/.test(subject)) groups.fix.push(entry);
+              else if (/^perf(\(.*\))?!?:/.test(subject)) groups.perf.push(entry);
+              else if (/^docs(\(.*\))?!?:/.test(subject)) groups.docs.push(entry);
+              else groups.other.push(entry);
+            }
+            const sections = [
+              ["### Features", groups.feat],
+              ["### Bug Fixes", groups.fix],
+              ["### Performance", groups.perf],
+              ["### Documentation", groups.docs],
+              ["### Other Changes", groups.other],
+            ].filter(([, items]) => items.length > 0);
+            const md = sections.map(([title, items]) => `${title}\n\n${items.join("\n")}`).join("\n\n");
+            fs.writeFileSync("changelog.txt", md ? md + "\n" : "");
+          ' "$range"
           cat changelog.txt
 
       - name: Build project
@@ -54,7 +85,7 @@ jobs:
             dist docs examples package.json README.md LICENSE
 
       - name: Upload release artifacts
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: superform-validator-${{ github.ref_name }}.zip
           body_path: changelog.txt
